@@ -28,6 +28,28 @@ for unit in steadfast-api.service steadfast-websocket.service; do
     fi
 done
 
+SYSTEM_PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+if ! PATH="$SYSTEM_PATH" node -e '
+const [major, minor] = process.versions.node.split(".").map(Number);
+if (major < 22 || (major === 22 && minor < 13)) {
+    console.error("Node.js 22.13 or newer is required.");
+    process.exit(1);
+}
+'; then
+    echo "A system-wide Node.js 22.13 or newer install must be available to systemd." >&2
+    exit 1
+fi
+if ! PATH="$SYSTEM_PATH" npm --version >/dev/null; then
+    echo "npm must be available on the EC2 system PATH." >&2
+    exit 1
+fi
+
+api_exec_start="$(systemctl show steadfast-api.service --property=ExecStart --value)"
+if [[ "$api_exec_start" != *"/steadfast-api/node_modules/.bin/tsx src/server.ts"* ]]; then
+    echo "The installed API unit must start the TypeScript entry point with tsx. Review deploy/systemd/steadfast-api.service, update the installed unit, then run systemctl daemon-reload." >&2
+    exit 1
+fi
+
 echo "Fetching origin/main..."
 git fetch --no-recurse-submodules origin +refs/heads/main:refs/remotes/origin/main
 if ! git merge-base --is-ancestor HEAD origin/main; then
@@ -43,13 +65,20 @@ if [[ "$(systemctl show steadfast-api.service --property=StateDirectory --value)
     exit 1
 fi
 
-echo "Installing dependencies and building the frontend..."
-node -e 'const [major, minor] = process.versions.node.split(".").map(Number); if (major < 22 || (major === 22 && minor < 13)) { console.error("Node.js 22.13 or newer is required."); process.exit(1); }'
-npm ci --omit=dev --prefix steadfast-api
-npm install --include=dev --no-package-lock --prefix steadfast-app
+echo "Installing API dependencies and checking TypeScript..."
+PATH="$SYSTEM_PATH" npm ci --include=dev --prefix steadfast-api
+PATH="$SYSTEM_PATH" npm run typecheck --prefix steadfast-api
+PATH="$SYSTEM_PATH" npm prune --omit=dev --prefix steadfast-api
+if [[ ! -x "$ROOT/steadfast-api/node_modules/.bin/tsx" ]]; then
+    echo "The production API install is missing tsx, required to run src/server.ts." >&2
+    exit 1
+fi
+
+echo "Installing WebSocket dependencies and building the frontend..."
+PATH="$SYSTEM_PATH" npm install --include=dev --no-package-lock --prefix steadfast-app
 python3 -m venv steadfast-websocket/.venv
 steadfast-websocket/.venv/bin/python -m pip install -r steadfast-websocket/requirements.txt
-npm run build --prefix steadfast-app
+PATH="$SYSTEM_PATH" npm run build --prefix steadfast-app
 
 echo "Restarting Steadfast services..."
 sudo -A systemctl restart steadfast-api.service steadfast-websocket.service

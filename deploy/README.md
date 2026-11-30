@@ -87,23 +87,30 @@ account on the server first.
 
 ## Updating an existing installation
 
-From the `/opt/steadfast` checkout on `main`, run `./deploy.sh`. It fetches and
-fast-forwards to `origin/main`, checks out the submodule revisions recorded by
-that commit, installs dependencies, builds the frontend, and restarts the API
-and WebSocket systemd services. It checks that both services are active and
-the API health endpoint responds; it does not verify the broker stream. The checkout and its submodules must be
-clean, including generated tracked symbol files; preserve and resolve any local
-changes before running it. The deploying user needs write access to the checkout
-and virtual environment, network access, and sudo permission to restart the two
-services. The existing systemd units and Caddy configuration are not installed
-or changed by this script.
+From the `/opt/steadfast` checkout on `main`, run `./deploy.sh`. It verifies
+Node.js 22.13 or newer and that the installed API systemd unit starts
+`src/server.ts` through `tsx`. It fetches and fast-forwards to `origin/main`,
+checks out the submodule revisions recorded by that commit, installs API
+development dependencies to run the TypeScript typecheck, prunes them for the
+production install while retaining the `tsx` runtime, installs WebSocket
+dependencies, builds the frontend, and restarts the API and WebSocket systemd
+services. It checks that both services are active and the API health endpoint
+responds; it does not verify the broker stream.
+
+The checkout and its submodules must be clean, including generated tracked
+symbol files; preserve and resolve any local changes before running it. The
+deploying user needs write access to the checkout and virtual environment,
+network access, and sudo permission to restart the two services. The existing
+systemd units and Caddy configuration are not installed or changed by this
+script.
 
 Before the first deployment of SQLite session storage, compare the installed
 API unit with `deploy/systemd/steadfast-api.service`, preserving any intentional
 local overrides. Update the installed unit to include `StateDirectory=steadfast-api`
 and `StateDirectoryMode=0700`, then run `sudo -A systemctl daemon-reload`.
-The deploy script refuses to restart with the old unit. Only the API service
-user should have access to the state directory and its backups.
+The deploy script also refuses to proceed unless the installed API unit starts
+`src/server.ts` through `tsx`. Only the API service user should have access to
+the state directory and its backups.
 
 Deployment modifies files in place and has no automatic rollback: a failure may
 leave files or services partially updated. Schedule it when interruptions are
