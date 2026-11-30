@@ -17,9 +17,15 @@ them**. For deviations and blockers see [implementation status](IMPLEMENTATION_S
 
 ## Virtual protection and first fill
 
-- SL and targets are internal virtual rules, not broker-side protective SL,
-  SL-LMT, SL-M or target orders. Clearly warn that monitoring and execution
-  depend on the application, feed, network and broker.
+- Fixed SL/target and independent trailing SL remain virtual. With **target
+  trailing** enabled, the server uses the virtual target only as a milestone;
+  the broker holds the only automatic exit, a DAY SL-LMT. A long uses a sell
+  limit ₹1 below its trigger; a short uses a buy limit ₹1 above. Triggering a
+  limit order does not guarantee a fill.
+- Lot-wise mode gives each enabled lot its own broker order. Switching off one
+  lot or cancelling its stop at Flattrade returns only its remaining quantity
+  to virtual monitoring after confirmed cancellation. Sibling orders remain
+  unchanged. Without lot-wise mode the switch applies to the whole symbol.
 - The reference for the initial SL/target is the **first executed fill of the
   current open-position lifecycle**, not LTP, broker average, an order price or
   a later added fill. Keep weighted average separately for P&L.

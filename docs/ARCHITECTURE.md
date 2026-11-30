@@ -64,7 +64,8 @@ the API, runs an initial cycle, then schedules cycles every three seconds.
 Cycles are single-flight; timer ticks during a slow request are skipped, and
 order/session/reconnect events can queue an immediate follow-up. API order
 submission, cancellation, session changes and uncertain order outcomes signal
-it; no order-modification route currently exists.
+it. Protective order modifications are internal to the broker-stop service;
+there is no general browser-supplied ModifyOrder proxy.
 
 Each cycle makes bounded sequential bulk reads of PositionBook, OrderBook for
 products M and I, and TradeBook. Requests time out after 10 seconds. Failed
@@ -155,6 +156,25 @@ trusted independent verification source, remain unimplemented.
 
 ## Monitoring and exits
 
+**Broker target trailing (Flattrade).** [Trailing protection](../steadfast-api/src/services/trailingProtection.ts)
+persists entry settings with an order correlation tag before entry submission.
+The reconciler matches fills before arming protection, independent of the entry
+tab. [Broker stops](../steadfast-api/src/services/brokerStops.ts) persist an
+order ID and versioned operation for each symbol or lot in SQLite. An
+authenticated WebSocket monitor receives target-only subscriptions. A fresh
+quote for the matching exchange and token, with the current rule revision,
+requests a modification of the same SL-LMT at the milestone;
+neither virtual monitor submits stops for the covered quantity. Broker books
+confirm the new terms, fills and cancellations. With the API/feed offline the
+last accepted DAY stop remains at the broker, but the next milestone will not
+be advanced. A price gap can leave the triggered limit unfilled.
+
+Manual full-scope exits convert that order to a marketable limit. A partial
+aggregate exit first reduces the protective quantity, then waits for broker
+confirmation before submitting a separate limit for only the released quantity.
+Lot exits instead convert the selected lot's order; sibling stops are not
+cancelled. Ambiguous submissions block another exit for that scope.
+
 The WebSocket risk monitor evaluates server-selected fixed SL/target and
 trailing modes from LTP. The optional UI monitor evaluates UI-selected rules
 using fresh per-position quotes while the page is open. Both paths send
@@ -170,7 +190,7 @@ observed with consistent order/trade evidence. On restart, pending exits are
 checked against broker state; unresolved or unmatchable requests remain
 `ACTION REQUIRED` instead of being retried or silently re-armed. Manual exits
 still use the browser order path; automatic and manual exits are not serialized
-through a shared position-level exit service.
+through a shared position-level exit service **for ordinary, non-broker-owned positions**.
 
 The server monitor and API reject nonpositive/non-finite prices; the API also
 checks that the trigger reason matches a crossed fixed rule. The WebSocket
@@ -195,8 +215,8 @@ rounding is logged and left unchanged.
 Both current exit paths use a 2% LTP-based marketable-limit buffer with a
 fixed 0.05 tick. They do not implement the agreed fresh-depth, price-band and
 three-attempt cancellation/replacement policy. Monitoring, network and broker
-outages or unfilled orders can leave positions open; no broker-side protective
-SL or target is maintained by this risk flow.
+outages or unfilled orders can leave positions open. Only broker target trailing
+maintains a broker-side protective SL; there is no resting profit-target order.
 
 ## Security and recovery boundaries
 

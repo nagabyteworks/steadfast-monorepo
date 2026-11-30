@@ -3,6 +3,18 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Broker target trailing: 2026-12-01
+
+| Validation | Observed result |
+| --- | --- |
+| API TypeScript and full API suite (`TRADING_ENABLED=false npm test --prefix steadfast-api`) | Typecheck passed; 109 tests passed. Mocked cases cover 90/89 → 120/119 with next target 130, shorts, exchange ticks, ambiguous acknowledgements, restart, partial fills, per-lot cancellations, aggregate splits, Close All and closing an orphan stop on a verified flat position. |
+| Vue typecheck, unit suite and production build | Typecheck passed; 107 tests passed; Vite built successfully with the existing chunk-size warning. |
+| WebSocket `test_risk_monitor` and `test_flattrade_lifecycle` | 46 tests passed, including exchange-specific milestone matching when two exchanges use the same token. |
+
+No live orders were placed, no broker account was used, and nothing was
+deployed. Tests do not establish that the exchange will accept a particular
+trigger at the current market price or that a triggered limit will fill.
+
 ## TypeScript migration validation
 
 | Suite / command | Result | Scope |

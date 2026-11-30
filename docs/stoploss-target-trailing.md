@@ -2,8 +2,9 @@
 
 This document describes how stop-loss (SL), target, trailing stop-loss (TSL) and trailing target (TT) work in Steadfast, who watches the price, how to deploy it and how to debug it.
 
-**Safety:** These are virtual rules, not exchange-side protection. Feed, monitor,
-network or broker failures, and unfilled exit orders, can leave a position open.
+**Safety:** Fixed SL/target and independent TSL are virtual. With TT on, the
+only automatic exit is the broker's SL-LMT. Feed, monitor, network or broker
+failures, and triggered but unfilled limit orders, can leave a position open.
 Order submission is not confirmation of execution; verify fills with Flattrade.
 
 ## 1. Concepts
@@ -27,7 +28,12 @@ A **rule** belongs to one open position (keyed by its trading symbol) and holds:
 
 * **static**: fixed SL, optional fixed target. Hitting either exits the position.
 * **trailing_sl (TSL)**: the SL follows the price at `slPoints` distance and only ever moves in the profit direction. A target, if present, still exits.
-* **target_trail (TT)**: the target never exits. Each time the price reaches the target, the SL moves up to that target and the target advances by `trailPoints`. The position exits only when the SL is hit.
+* **target_trail (TT)**: for a buy at 100, SL 10, target 20, step 10, verified
+  fills arm a sell SL-LMT at **90 trigger / 89 limit**. At LTP 120 the server
+  requests **120 trigger / 119 limit** on the same order, with the next target
+  at **130**. For shorts reverse the direction and use a limit ₹1 above the
+  trigger. No profit-taking order is sent. The broker triggers the stop;
+  the position closes only on fills.
 
 TSL and TT are mutually exclusive. Turning one on turns the other off, in the global toggles and in each position row.
 
@@ -36,6 +42,10 @@ TSL and TT are mutually exclusive. Turning one on turns the other off, in the gl
 The exit is a marketable **limit** order priced 2% through the last price (rounded to 0.05). Flattrade rejects API market orders (`ALGO_CHK`), so this is how a market-like exit is sent. Server exits are never retried automatically, because an order may have reached the broker even if the response was lost. Verify with Flattrade when a rule reports `failed`.
 
 ## 2. Who watches the price: the "Trigger from app (UI)" toggle
+
+This switch selects the **virtual** monitor. TT milestones always run on the
+server, including with the tab closed; if the server is offline the existing
+broker order stays at its last accepted level until filled, cancelled or expired.
 
 | Toggle | `monitor` | Watched by | Works when the page is closed |
 | --- | --- | --- | --- |
@@ -59,7 +69,16 @@ The exit is a marketable **limit** order priced 2% through the last price (round
   reconciliation failures suspend existing rules; manual exits remain available.
 * **Trailing stoploss**: new SL becomes a TSL. Turning it on also turns on Predefined Stoploss.
 * **Target Trailing** (on by default, 10 points): new target becomes a TT. **Enabling it also enables Predefined Stoploss and Predefined Target**, and disabling either of those disables Target Trailing.
-* **T** (before the target's X) and **TSL** buttons in a position row switch only that position, and mirror the change in the global toggle.
+* **Target trailing** next to Target operates on that symbol, separately from
+  defaults for future entries. Use **Lot-wise** in column two for separate
+  orders, then toggle individual lot rows. Switch off active broker stops and
+  wait for cancellation before changing between aggregate and lot-wise modes.
+  Disabling or cancelling one lot returns its last confirmed SL/target to the
+  selected virtual monitor without changing siblings.
+* Upgrade the API, WebSocket service and app together. Existing virtual TT
+  settings are not proof that a broker stop has been placed. Check the broker
+  order ID and confirmed state; if none exists, verify the position and
+  switch TT off and back on. Never resubmit an order with an uncertain outcome.
 * SL and target values in a row can be edited by clicking them (Enter saves, Esc cancels, empty removes). `+` / `-` move the level by 1 point.
 
 Browsers that already stored toggle values keep them; the new defaults apply to fresh browsers (or after clearing site data).

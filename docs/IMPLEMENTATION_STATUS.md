@@ -8,6 +8,16 @@ Statuses: **NOT STARTED**, **IN PROGRESS**, **IMPLEMENTED**, **TESTED**, and
 **BLOCKED**. An IN PROGRESS item may have passing tests for a subset of its
 behavior; that does not make the entire requirement TESTED.
 
+**2026-12-01 update (supersedes the virtual target-trailing entries below):**
+Flattrade target trailing uses a broker SL-LMT for the position or for each
+independently enabled lot. The backend arms on reconciled fills and advances
+broker triggers from WebSocket milestones. The positions table has Lot-wise in
+column two and Target trailing next to Target, instead of Type. Confirmed
+broker cancellations return only the affected scope to virtual protection.
+See [architecture](ARCHITECTURE.md#monitoring-and-exits) for manual/partial
+exit coordination and [test status](TEST_STATUS.md) for mocked verification.
+Exchange acceptance, market fills and outage recovery are not live-certified.
+
 | Requirement | Status | Evidence and limitations | Remaining work / dependencies |
 | --- | --- | --- | --- |
 | API TypeScript and ESM conversion | TESTED | API runtime and tests are TypeScript in `steadfast-api/src/` and `steadfast-api/test/`; the package uses native ESM and NodeNext resolution with no CommonJS `require`/`module.exports`. `npm run typecheck --prefix steadfast-api` and all 77 API tests pass. | No known migration work remains; preserve the ESM import/export and layered source conventions in future API changes. |

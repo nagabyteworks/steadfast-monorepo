@@ -65,3 +65,9 @@ Example for a BUY entered at 100:
 For a SELL, apply the same rule in reverse: each reached milestone moves the SL down to that milestone and places the next target 5 points lower.
 
 The target trailing input is the increment between successive target milestones. It is separate from the trailing SL distance. If target trailing is disabled, this milestone-based SL advancement does not occur.
+
+For Flattrade, target trailing uses the actual broker SL-LMT: a long trigger
+of 90 has a limit of 89; moving it to 120 changes the limit to 119. Shorts
+use a limit one rupee above the trigger. Only the server watches milestones;
+the broker triggers and fills the stop. In lot-wise mode each enabled lot
+has its own order. See [the operating guide](docs/stoploss-target-trailing.md).
