@@ -12,7 +12,7 @@ Stay updated by joining the [Steadfast Telegram channel](https://t.me/steadfasta
 
 | Project | Purpose | Main technology |
 | --- | --- | --- |
-| [`steadfast-app`](https://github.com/nagabyteworks/steadfast-app) | Browser UI for broker setup and management, trading, settings, and parallel copy trading | Vue 3, Vue Router, Vite |
+| [`steadfast-app`](https://github.com/nagabyteworks/steadfast-app) | Browser UI for broker setup and management, trading, settings, and parallel copy trading | Vue 3, TypeScript, Vue Router, Vite |
 | [`steadfast-api`](https://github.com/nagabyteworks/steadfast-api) | HTTP API that connects the UI to broker APIs, handles order-related requests, and provides symbol data | Node.js, TypeScript, Express |
 | [`steadfast-websocket`](https://github.com/nagabyteworks/steadfast-websocket) | Broker-specific Python clients that connect to Flattrade or Shoonya and stream live data | Python, `websockets` |
 

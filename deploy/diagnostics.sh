@@ -280,7 +280,7 @@ else
 fi
 
 for required in \
-    "$API/src/server.ts" "$API/package.json" "$APP/src/main.js" "$APP/package.json" \
+    "$API/src/server.ts" "$API/package.json" "$APP/src/main.ts" "$APP/package.json" \
     "$API/package-lock.json" "$APP/package-lock.json" "$APP/dist/index.html" \
     "$WS/main.py" "$WS/config.py" "$WS/requirements.txt" \
     "$ROOT/deploy/Caddyfile" "$ROOT/deploy/diagnostics.sh" \

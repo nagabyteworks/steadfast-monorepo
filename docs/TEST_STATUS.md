@@ -3,13 +3,28 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## TypeScript migration validation
+
+| Suite / command | Result | Scope |
+| --- | --- | --- |
+| `npm run typecheck --prefix steadfast-api` | Passed | API TypeScript with NodeNext/ESM. |
+| `TRADING_ENABLED=false npm test --prefix steadfast-api` | 78 passed | API test suite, including system health and broker-selection routes. |
+| `npm run typecheck --prefix steadfast-app` | Passed | Checks app TypeScript, Vue SFC scripts, tests and tooling config. |
+| `npm run test:unit --prefix steadfast-app -- --run` | 88 passed | Full frontend unit suite. |
+| `npm run build --prefix steadfast-app` | Passed | Production Vite build; reports the existing large-chunk warning. |
+| `npm run lint --prefix steadfast-app -- --no-fix` | Not clean: 105 findings | Current ESLint run reports unused-variable and case-declaration findings; not addressed in this migration. |
+
+The frontend source, tests and Vite configuration are TypeScript, and Vue
+component scripts use `lang="ts"`. Broker interactions in tests are mocked; no
+live broker requests or orders were made.
+
 ## Full API TypeScript migration: 2026-11-30
 
 | Suite / command | Result | Scope |
 | --- | --- | --- |
 | `npm run typecheck --prefix steadfast-api` | Passed | Type-checks all API source and test TypeScript files. |
 | `npm test --prefix steadfast-api` | 77 passed | Full API suite; API source and tests use TypeScript and native ESM. |
-| `npm run test:unit --prefix steadfast-app -- --run src/composables/useDefaultProtectionLifecycle.test.js` | 21 passed | Frontend integration that imports the API lifecycle module directly. |
+| `npm run test:unit --prefix steadfast-app -- --run src/composables/useDefaultProtectionLifecycle.test.ts` | 21 passed | Frontend integration that imports the API lifecycle module directly. |
 
 The API uses `tsx` to run TypeScript directly, including in production. Startup
 also initiated the existing symbol refresh; generated tracked archives were
@@ -35,9 +50,9 @@ evaluating a supplied trigger price.
 | Suite / command | Result | Scope |
 | --- | --- | --- |
 | `npm run test --prefix steadfast-api` | 70 passed | Full API suite plus lot reservation and partial-fill reconciliation test. |
-| `npm run test:unit --prefix steadfast-app -- --run src/components/PositionsTableComponent.test.js` | 2 passed | Positions table reconciliation UX and three-lot expandable rendering. |
+| `npm run test:unit --prefix steadfast-app -- --run src/components/PositionsTableComponent.test.ts` | 2 passed | Positions table reconciliation UX and three-lot expandable rendering. |
 | Accordion regression | 2 passed | Desktop expand/collapse and lot-row rendering. |
-| `npm run test:unit --prefix steadfast-app -- --run src/composables/useRiskManagement.test.js src/components/PositionsTableComponent.test.js` | 24 passed | Protection remove/re-add regression and three-lot Positions table rendering. |
+| `npm run test:unit --prefix steadfast-app -- --run src/composables/useRiskManagement.test.ts src/components/PositionsTableComponent.test.ts` | 24 passed | Protection remove/re-add regression and three-lot Positions table rendering. |
 | `node --import=tsx --test steadfast-api/test/riskRoutes.test.ts steadfast-api/test/riskStore.test.ts` | 37 passed | Re-adding protection, legacy average/LTP fallback, stale-history rejection and lot partial-fill reservation. |
 | `npm run build --prefix steadfast-app` | Passed | Production frontend build; Vite reports the existing large-chunk warning. |
 
@@ -49,7 +64,7 @@ were made in these runs.
 
 | Suite / command | Result | Scope |
 | --- | --- | --- |
-| `TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run src/composables/usePnlCalculations.test.js` | 3 passed | Charge separation, Flattrade BSE options estimates, Shoonya per-order brokerage across partial fills, and net P&L arithmetic. |
+| `TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run src/composables/usePnlCalculations.test.ts` | 3 passed | Charge separation, Flattrade BSE options estimates, Shoonya per-order brokerage across partial fills, and net P&L arithmetic. |
 | `TRADING_ENABLED=false npm run build --prefix steadfast-app` | Passed | Production frontend build. Vite reports the existing large-chunk warning. |
 
 Displayed fees are estimates from turnover and TradeBook data, not broker
@@ -101,7 +116,7 @@ safety. A position without verifiable lifecycle evidence remains
 
 Targeted ESLint using the repository's legacy configuration still reports
 errors in changed files, mainly existing unused imports/variables and undefined
-symbols in `useTradeView.js` and older tests. No live broker requests, orders or
+symbols in `useTradeView.ts` and older tests. No live broker requests, orders or
 deployment occurred. These checks do not establish live fills, API quote-age
 validation, startup reconciliation or safe exit recovery.
 
@@ -152,7 +167,7 @@ historical continuity, or a full WebSocket reconnect/recovery lifecycle.
 
 | Suite / command | Total | Passed | Failed | Skipped | Result and scope |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run src/composables/useRiskManagement.test.js src/composables/useDefaultProtectionLifecycle.test.js` | 33 | 32 | 1 | 0 | Intermediate failure: a new test was accidentally nested inside another test; fixed before the full run below. |
+| `TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run src/composables/useRiskManagement.test.ts src/composables/useDefaultProtectionLifecycle.test.ts` | 33 | 32 | 1 | 0 | Intermediate failure: a new test was accidentally nested inside another test; fixed before the full run below. |
 | `TRADING_ENABLED=false node --import=tsx --test steadfast-api/test/positionLifecycle.test.ts steadfast-api/test/riskRoutes.test.ts` | 17 | 17 | 0 | 0 | Targeted mocked API reconstruction and manual-protection tests. |
 | `TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run` | 80 | 80 | 0 | 0 | Latest Vitest frontend suite; includes the 12 first-fill lifecycle scenarios and the reconciliation notice. Earlier run: 79/79. |
 | `TRADING_ENABLED=false npm test --prefix steadfast-api` | 43 | 43 | 0 | 0 | Node API suite, including mocked broker lifecycle and risk routes. |

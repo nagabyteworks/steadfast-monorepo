@@ -13,10 +13,23 @@ logic are separated into `services/` and `domain/`; shared contracts live in
 `steadfast-api/test/`, while downloaded broker symbol files and local
 development state remain outside `src/`.
 
+`src/app.ts` configures Express and mounts the feature routers. `src/server.ts`
+owns store/service construction, listening and graceful shutdown. System
+endpoints live in `routes/system.ts`; the Python broker selector and instrument
+file updater are services under `services/`.
+
 The API package uses native Node.js ESM with TypeScript `NodeNext` resolution.
 TypeScript imports use `.js` specifiers for the emitted/runtime module paths;
 source and tests use `import`/`export`, and the API test/typecheck scripts run
 through `tsx` and `tsc`.
+
+## Frontend source layout
+
+The Vue app's source, composables, router, Vite configuration and unit tests use
+TypeScript. Vue single-file component scripts use `lang="ts"`; `vue-tsc
+--noEmit` checks the app, and Vite loads `src/main.ts` as its entry point.
+Domain contracts shared across frontend state and components live in
+`steadfast-app/src/types/`.
 
 ## Components and trust boundaries
 
@@ -24,10 +37,11 @@ through `tsx` and `tsc`.
   and manual-exit requests, and can optionally monitor UI-selected risk rules
   while its page is open. It sends trigger signals to the API; it does not
   submit automatic broker exits itself.
-- [Express API](../steadfast-api/src/server.ts) manages Flattrade sessions,
-  order routes, risk routes and the application-wide broker reconciliation
-  scheduler in server-managed mode. The production API binds to loopback;
-  CORS/origin checks and the internal token are not user authentication.
+- [Express API](../steadfast-api/src/app.ts) configures broker, order and risk
+  routes; [server.ts](../steadfast-api/src/server.ts) initializes persistent
+  stores and starts the listener and reconciliation scheduler. The production
+  API binds to loopback; CORS/origin checks and the internal token are not user
+  authentication.
 - [Python WebSocket service](../steadfast-websocket/flattrade/flattrade_websocket.py)
   receives broker LTP updates and feeds the [risk monitor](../steadfast-websocket/risk_monitor.py).
   Server-monitored rules are loaded from the API; UI-monitored rules are only

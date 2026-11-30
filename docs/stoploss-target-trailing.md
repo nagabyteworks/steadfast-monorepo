@@ -40,12 +40,12 @@ The exit is a marketable **limit** order priced 2% through the last price (round
 | Toggle | `monitor` | Watched by | Works when the page is closed |
 | --- | --- | --- | --- |
 | Off (default) | `server` | `steadfast-websocket` (`risk_monitor.py`), exit placed by the API | Yes |
-| On | `ui` | The browser (`useUiRiskTriggers.js`, checked every second), exit requested through the API | No |
+| On | `ui` | The browser (`useUiRiskTriggers.ts`, checked every second), exit requested through the API | No |
 
 * New rules take the monitor from the toggle at the time they are created.
 * Flipping the toggle re-assigns armed rules (`PATCH` with `monitor`). The API refuses a server trigger when the stored rule is already `ui`; this does not guarantee that simultaneous UI and server exits cannot race.
 * In UI mode, trailing changes are saved back to the API, so the SL/target shown stay in sync.
-* The price logic in the browser (`evaluateRule`) mirrors `evaluate` in `risk_monitor.py`.
+* The price logic in the browser (`evaluateUiRiskRule` in `useUiRiskTriggers.ts`) mirrors `evaluate` in `risk_monitor.py`.
 
 ## 3. Predefined protection (the toggles on the trade page)
 
@@ -156,7 +156,7 @@ npm run test:risk:coverage --prefix steadfast-app
 ```
 
 The 70% thresholds apply separately to lines, statements, functions and branches in
-`useRiskManagement.js` and `useUiRiskTriggers.js`. Manual and default creation
+`useRiskManagement.ts` and `useUiRiskTriggers.ts`. Manual and default creation
 reconcile the current day's fills. Rules are keyed by symbol, and exits are not yet reconciled against
 confirmed fills. Verify protection with the broker; do not assume these scenarios
 are protected as requested.
