@@ -10,7 +10,7 @@ working tree, not a production or end-to-end safety certification.
 | `npm run typecheck --prefix steadfast-api` | Passed | API TypeScript with NodeNext/ESM. |
 | `TRADING_ENABLED=false npm test --prefix steadfast-api` | 78 passed | API test suite, including system health and broker-selection routes. |
 | `npm run typecheck --prefix steadfast-app` | Passed | Checks app TypeScript, Vue SFC scripts, tests and tooling config. |
-| `npm run test:unit --prefix steadfast-app -- --run` | 88 passed | Full frontend unit suite. |
+| `npm run test:unit --prefix steadfast-app -- --run` | 89 passed | Full frontend unit suite, including a regression that a position without a synced stop-loss/target mirror entry still shows both add (➕) buttons. |
 | `PROFILE=prod VITE_BASE_URL=https://trade.nagabyte.com npm run build --prefix steadfast-app` | Passed | Production Vite build as configured for EC2; reports the existing large-chunk warning. |
 | `bash -n deploy.sh` | Passed | Shell syntax only; no EC2 deployment was run. |
 | `npm install --include=dev --no-package-lock --dry-run --prefix steadfast-app` | Passed | Confirms the deploy install step ignores the app's stale, gitignored lockfile. |
