@@ -280,7 +280,7 @@ else
 fi
 
 for required in \
-    "$API/server.js" "$API/package.json" "$APP/src/main.js" "$APP/package.json" \
+    "$API/src/server.ts" "$API/package.json" "$APP/src/main.js" "$APP/package.json" \
     "$API/package-lock.json" "$APP/package-lock.json" "$APP/dist/index.html" \
     "$WS/main.py" "$WS/config.py" "$WS/requirements.txt" \
     "$ROOT/deploy/Caddyfile" "$ROOT/deploy/diagnostics.sh" \
@@ -661,12 +661,12 @@ elif [ -z "$trading_flag" ]; then
 else
     fail "TRADING_ENABLED must be exactly true or false"
 fi
-if grep -Fq 'process.env.TRADING_ENABLED !== "true"' "$API/middleware/requireTradingEnabled.js" 2>/dev/null; then
+if grep -Fq 'process.env.TRADING_ENABLED !== "true"' "$API/src/middleware/requireTradingEnabled.ts" 2>/dev/null; then
     pass "API trading flag gate is present"
 else
     fail "API trading flag gate was not found"
 fi
-if grep -Eiq 'placeOrder|cancelOrder|modifyOrder' "$API/middleware/requireTradingEnabled.js" 2>/dev/null; then
+if grep -Eiq 'placeOrder|cancelOrder|modifyOrder' "$API/src/middleware/requireTradingEnabled.ts" 2>/dev/null; then
     warn "Trading gate source references order operations; review before changing"
 else
     pass "Diagnostics do not call order placement, modification, or cancellation"

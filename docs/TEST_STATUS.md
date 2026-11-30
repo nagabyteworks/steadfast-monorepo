@@ -3,11 +3,23 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Full API TypeScript migration: 2026-11-30
+
+| Suite / command | Result | Scope |
+| --- | --- | --- |
+| `npm run typecheck --prefix steadfast-api` | Passed | Type-checks all API source and test TypeScript files. |
+| `npm test --prefix steadfast-api` | 77 passed | Full API suite; API source and tests use TypeScript and native ESM. |
+| `npm run test:unit --prefix steadfast-app -- --run src/composables/useDefaultProtectionLifecycle.test.js` | 21 passed | Frontend integration that imports the API lifecycle module directly. |
+
+The API uses `tsx` to run TypeScript directly, including in production. Startup
+also initiated the existing symbol refresh; generated tracked archives were
+restored after the startup check.
+
 ## API startup middleware ordering
 
 | Suite / command | Result | Scope |
 | --- | --- | --- |
-| `node --check steadfast-api/routes/flattrade.js` and `node --check steadfast-api/test/tradingGateRoutes.test.js` | Passed | JavaScript syntax for both modified API files. |
+| `npm run typecheck --prefix steadfast-api` | Passed | TypeScript syntax and type checking for the API. |
 | `TRADING_ENABLED=false npm test --prefix steadfast-api` | 72 passed | Full API suite; the new regression constructs the router with real temporary SQLite stores and verifies lot exit/trigger gates. It reproduced the reported initialization error before the fix. |
 | `cd steadfast-websocket && PROFILE=dev API_BASE_URL=http://127.0.0.1:3001 .venv/bin/python -m unittest test_startup test_flattrade_lifecycle test_risk_monitor` | 44 passed | Mocked WebSocket startup, reconnection, and session retrieval: API outage with exponential backoff and a single log line, recovery, HTTP/missing/invalid session categories and expired-session replacement. `test_config` (12 passed) must run without `PROFILE=dev`. |
 | API smoke test | Passed | Server-managed development mode with fake credentials, temporary state directory and `TRADING_ENABLED=false`: route registration succeeded, `/health` and `/flattrade/lots` returned 200. No real database or broker was used. |
@@ -26,7 +38,7 @@ evaluating a supplied trigger price.
 | `npm run test:unit --prefix steadfast-app -- --run src/components/PositionsTableComponent.test.js` | 2 passed | Positions table reconciliation UX and three-lot expandable rendering. |
 | Accordion regression | 2 passed | Desktop expand/collapse and lot-row rendering. |
 | `npm run test:unit --prefix steadfast-app -- --run src/composables/useRiskManagement.test.js src/components/PositionsTableComponent.test.js` | 24 passed | Protection remove/re-add regression and three-lot Positions table rendering. |
-| `node --test steadfast-api/test/riskRoutes.test.js steadfast-api/test/riskStore.test.js` | 37 passed | Re-adding protection, legacy average/LTP fallback, stale-history rejection and lot partial-fill reservation. |
+| `node --import=tsx --test steadfast-api/test/riskRoutes.test.ts steadfast-api/test/riskStore.test.ts` | 37 passed | Re-adding protection, legacy average/LTP fallback, stale-history rejection and lot partial-fill reservation. |
 | `npm run build --prefix steadfast-app` | Passed | Production frontend build; Vite reports the existing large-chunk warning. |
 
 Lot allocation is derived from available broker TradeBook fills and is not a
@@ -122,7 +134,7 @@ handling, shared manual/automatic exits or restart recovery.
 | `TRADING_ENABLED=false npm test --prefix steadfast-api` | 53 passed | Mocked API suite, including startup suspension, timeouts, missing sessions, duplicate positions, reopen, partial exit, trigger races, UI trigger validation and refresh failures. Earlier runs passed 51/51 twice and 52/52. |
 | `TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run` | 82 passed | Full frontend suite, including flagged SL/target triggers. Run twice successfully. |
 | `TRADING_ENABLED=false npm run test:risk:coverage --prefix steadfast-app` | 53 passed | Frontend risk modules: 95.29% statements/lines, 87.7% branches, 100% functions; each exceeds 70%. |
-| `TRADING_ENABLED=false node --test --experimental-test-coverage --test-coverage-include='**/riskStore.js' --test-coverage-include='**/routes/risk.js' --test-coverage-include='**/positionLifecycle.js' steadfast-api/test/riskStore.test.js steadfast-api/test/riskRoutes.test.js steadfast-api/test/positionLifecycle.test.js` | 31 passed | Final aggregate 90.14% lines, 87.73% branches, 96.61% functions; each file exceeds 70%. Previous runs passed 30 tests with 90.53%/87.94%/96.61% and 91.16%/87.77%/96.55%. |
+| `TRADING_ENABLED=false node --import=tsx --test --experimental-test-coverage --test-coverage-include='**/riskStore.ts' --test-coverage-include='**/routes/risk.ts' --test-coverage-include='**/positionLifecycle.ts' steadfast-api/test/riskStore.test.ts steadfast-api/test/riskRoutes.test.ts steadfast-api/test/positionLifecycle.test.ts` | 31 passed | Final aggregate 90.14% lines, 87.73% branches, 96.61% functions; each file exceeds 70%. Previous runs passed 30 tests with 90.53%/87.94%/96.61% and 91.16%/87.77%/96.55%. |
 | `cd steadfast-websocket && TRADING_ENABLED=false PROFILE=dev .venv/bin/python -m unittest test_risk_monitor test_startup` | 27 passed | Selected mocked Python tests, including revision in trigger request. An earlier intermediate run passed 26 tests. |
 | Frontend production build | Passed twice | Isolated output, invalid example URL and trading disabled; Vite reported a chunk-size warning. |
 
@@ -141,12 +153,12 @@ historical continuity, or a full WebSocket reconnect/recovery lifecycle.
 | Suite / command | Total | Passed | Failed | Skipped | Result and scope |
 | --- | ---: | ---: | ---: | ---: | --- |
 | `TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run src/composables/useRiskManagement.test.js src/composables/useDefaultProtectionLifecycle.test.js` | 33 | 32 | 1 | 0 | Intermediate failure: a new test was accidentally nested inside another test; fixed before the full run below. |
-| `TRADING_ENABLED=false node --test steadfast-api/test/positionLifecycle.test.js steadfast-api/test/riskRoutes.test.js` | 17 | 17 | 0 | 0 | Targeted mocked API reconstruction and manual-protection tests. |
+| `TRADING_ENABLED=false node --import=tsx --test steadfast-api/test/positionLifecycle.test.ts steadfast-api/test/riskRoutes.test.ts` | 17 | 17 | 0 | 0 | Targeted mocked API reconstruction and manual-protection tests. |
 | `TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run` | 80 | 80 | 0 | 0 | Latest Vitest frontend suite; includes the 12 first-fill lifecycle scenarios and the reconciliation notice. Earlier run: 79/79. |
 | `TRADING_ENABLED=false npm test --prefix steadfast-api` | 43 | 43 | 0 | 0 | Node API suite, including mocked broker lifecycle and risk routes. |
 | `cd steadfast-websocket && TRADING_ENABLED=false PROFILE=dev .venv/bin/python -m unittest test_risk_monitor test_startup` | 26 | 26 | 0 | 0 | Selected WebSocket risk-monitor and startup tests after the user's restoration; not a claim about all Python tests. |
 | `TRADING_ENABLED=false npm run test:risk:coverage --prefix steadfast-app` | 51 | 51 | 0 | 0 | Frontend risk tests; aggregate statements 95.29%, branches 87.5%, functions 100%, lines 95.29%. Each configured file exceeded 70%. |
-| `TRADING_ENABLED=false node --test --experimental-test-coverage --test-coverage-include='**/riskStore.js' --test-coverage-include='**/routes/risk.js' --test-coverage-include='**/positionLifecycle.js' steadfast-api/test/riskStore.test.js steadfast-api/test/riskRoutes.test.js steadfast-api/test/positionLifecycle.test.js` | 22 | 22 | 0 | 0 | API risk files: each exceeds 70% lines, branches and functions; latest aggregate 90.82%, 85.38%, 94.34%, respectively. The earlier run was 90.52%, 85.24%, 94.34%. |
+| `TRADING_ENABLED=false node --import=tsx --test --experimental-test-coverage --test-coverage-include='**/riskStore.ts' --test-coverage-include='**/routes/risk.ts' --test-coverage-include='**/positionLifecycle.ts' steadfast-api/test/riskStore.test.ts steadfast-api/test/riskRoutes.test.ts steadfast-api/test/positionLifecycle.test.ts` | 22 | 22 | 0 | 0 | API risk files: each exceeds 70% lines, branches and functions; latest aggregate 90.82%, 85.38%, 94.34%, respectively. The earlier run was 90.52%, 85.24%, 94.34%. |
 
 Frontend production build passed using `TRADING_ENABLED=false`, an invalid
 example API URL and an isolated session output directory. Vite reported a

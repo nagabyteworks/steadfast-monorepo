@@ -164,7 +164,7 @@ are protected as requested.
 API risk store and route coverage can be checked with:
 
 ```sh
-node --test --experimental-test-coverage --test-coverage-include='**/riskStore.js' --test-coverage-include='**/routes/risk.js' steadfast-api/test/riskStore.test.js steadfast-api/test/riskRoutes.test.js
+node --import=tsx --test --experimental-test-coverage --test-coverage-include='**/riskStore.ts' --test-coverage-include='**/routes/risk.ts' steadfast-api/test/riskStore.test.ts steadfast-api/test/riskRoutes.test.ts
 ```
 
 For the WebSocket monitor, install the optional `coverage` package in its virtual

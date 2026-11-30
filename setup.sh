@@ -139,7 +139,7 @@ stop_services() {
 
 # Start all three services.
 run_services() {
-    if [ ! -f "steadfast-api/server.js" ] ||
+    if [ ! -f "steadfast-api/src/server.ts" ] ||
        [ ! -f "steadfast-websocket/main.py" ]; then
         echo "ERROR: Required project files are missing."
         echo "Run Install All first."
@@ -157,7 +157,7 @@ run_services() {
 
     (
         cd steadfast-api
-        exec node server.js
+        exec npm start
     ) > api.log 2>&1 &
 
     API_PID=$!

@@ -4,7 +4,7 @@ The latest deployment successfully built the frontend, but Steadfast services fa
 
 The API systemd logs identify this exact error:
 
-File: `steadfast-api/routes/flattrade.js`
+File: `steadfast-api/src/routes/flattrade.ts`
 
 Line: 361
 
@@ -18,7 +18,7 @@ Failing route:
 
 ## 1. Fix the root cause
 
-Inspect `steadfast-api/routes/flattrade.js`.
+Inspect `steadfast-api/src/routes/flattrade.ts`.
 
 Find the declaration of `requireServerManagedTrading`.
 

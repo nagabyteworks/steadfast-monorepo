@@ -136,7 +136,7 @@ goto menu
 :run
 REM Start the API in a new command prompt window
 echo Starting API...
-start /min cmd /c "cd steadfast-api && node server.js"
+start /min cmd /c "cd steadfast-api && npm start"
 
 REM Start the app in a new command prompt window
 echo Starting app...

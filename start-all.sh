@@ -120,7 +120,7 @@ update_and_run() {
 # Function to run the existing version
 run() {
     echo "Starting API..."
-    bash -c "cd steadfast-api && node server.js & "
+    bash -c "cd steadfast-api && npm start & "
 
     echo "Starting app..."
     bash -c "cd steadfast-app && npm run dev & "

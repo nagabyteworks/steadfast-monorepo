@@ -3,13 +3,28 @@
 This describes the current working tree, not the desired final architecture.
 The [implementation status](IMPLEMENTATION_STATUS.md) identifies gaps.
 
+## API source layout
+
+The TypeScript API entry point and configuration live in
+[`steadfast-api/src/`](../steadfast-api/src/). Request handlers are grouped
+under `routes/` and `middleware/`; broker reconciliation and position lifecycle
+logic are separated into `services/` and `domain/`; shared contracts live in
+`types/`; SQLite persistence is under `stores/`. API tests remain in
+`steadfast-api/test/`, while downloaded broker symbol files and local
+development state remain outside `src/`.
+
+The API package uses native Node.js ESM with TypeScript `NodeNext` resolution.
+TypeScript imports use `.js` specifiers for the emitted/runtime module paths;
+source and tests use `import`/`export`, and the API test/typecheck scripts run
+through `tsx` and `tsc`.
+
 ## Components and trust boundaries
 
 - [Vue app](../steadfast-app/src/) displays positions and rules, submits entry
   and manual-exit requests, and can optionally monitor UI-selected risk rules
   while its page is open. It sends trigger signals to the API; it does not
   submit automatic broker exits itself.
-- [Express API](../steadfast-api/server.js) manages Flattrade sessions,
+- [Express API](../steadfast-api/src/server.ts) manages Flattrade sessions,
   order routes, risk routes and the application-wide broker reconciliation
   scheduler in server-managed mode. The production API binds to loopback;
   CORS/origin checks and the internal token are not user authentication.
@@ -24,7 +39,7 @@ The [implementation status](IMPLEMENTATION_STATUS.md) identifies gaps.
 
 ## Application-wide reconciliation
 
-[reconciliationService.js](../steadfast-api/reconciliationService.js) is the
+[reconciliationService.ts](../steadfast-api/src/services/reconciliationService.ts) is the
 only periodic broker-state reconciler. In server-managed mode it starts with
 the API, runs an initial cycle, then schedules cycles every three seconds.
 Cycles are single-flight; timer ticks during a slow request are skipped, and
@@ -79,7 +94,7 @@ via `POST /flattrade/risk/rules/:tsym/manual`. Missing, inconsistent or
 ambiguous data is rejected for manual reconciliation; it is not replaced
 with LTP or average.
 
-[riskStore.js](../steadfast-api/riskStore.js) saves rules in SQLite keyed by
+[riskStore.ts](../steadfast-api/src/stores/riskStore.ts) saves rules in SQLite keyed by
 symbol and stores opening order/fill identity in `risk_lifecycle` keyed by
 account and symbol. A matching lifecycle preserves an existing armed rule;
 the save checks the rule revision inside a transaction. Rules expire at the
