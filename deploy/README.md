@@ -93,13 +93,13 @@ Node.js 22.13 or newer and that the installed API systemd unit starts
 checks out the submodule revisions recorded by that commit, installs API
 development dependencies to run the TypeScript typecheck, prunes them for the
 production install while retaining the `tsx` runtime, installs WebSocket
-dependencies, installs the frontend from its lockfile, builds the TypeScript
-app after running its TypeScript typecheck, forces the production profile, and
-sets `VITE_BASE_URL` (defaulting to `https://trade.nagabyte.com`) for the
-production bundle. Set `VITE_BASE_URL` when deploying to a different HTTPS API
-origin. It then restarts the API and WebSocket systemd services and checks that
-both are active and the API health endpoint responds; it does not verify the
-broker stream.
+dependencies, and installs the frontend from its package manifest without
+using the local ignored lockfile. It typechecks the frontend, forces the
+production profile, and builds with `VITE_BASE_URL` (defaulting to
+`https://trade.nagabyte.com`). Set `VITE_BASE_URL` when deploying to a different
+HTTPS API origin. It then restarts the API and WebSocket systemd services and
+checks that both are active and the API health endpoint responds; it does not
+verify the broker stream.
 
 The checkout and its submodules must be clean, including generated tracked
 symbol files; preserve and resolve any local changes before running it. The
@@ -110,9 +110,18 @@ script.
 
 Before the first deployment of SQLite session storage, compare the installed
 API unit with `deploy/systemd/steadfast-api.service`, preserving any intentional
-local overrides. Update the installed unit to include `StateDirectory=steadfast-api`
-and `StateDirectoryMode=0700`, then run `sudo -A systemctl daemon-reload`.
-The deploy script also refuses to proceed unless the installed API unit starts
+local overrides. The installed `ExecStart` must run the local `tsx` binary with
+`src/server.ts`, and the unit must include `StateDirectory=steadfast-api` and
+`StateDirectoryMode=0700`. If there are no local overrides, install the
+checked-in unit and reload systemd:
+
+```sh
+sudo -A install -o root -g root -m 0644 deploy/systemd/steadfast-api.service /etc/systemd/system/steadfast-api.service
+sudo -A systemctl daemon-reload
+systemctl show steadfast-api.service --property=ExecStart --value
+```
+
+The deploy script refuses to proceed unless the installed API unit starts
 `src/server.ts` through `tsx`. Only the API service user should have access to
 the state directory and its backups.
 

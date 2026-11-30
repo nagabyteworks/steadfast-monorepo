@@ -75,7 +75,7 @@ if [[ ! -x "$ROOT/steadfast-api/node_modules/.bin/tsx" ]]; then
 fi
 
 echo "Installing frontend and WebSocket dependencies; checking TypeScript..."
-PATH="$SYSTEM_PATH" npm ci --include=dev --prefix steadfast-app
+PATH="$SYSTEM_PATH" npm install --include=dev --no-package-lock --prefix steadfast-app
 PATH="$SYSTEM_PATH" npm run typecheck --prefix steadfast-app
 python3 -m venv steadfast-websocket/.venv
 steadfast-websocket/.venv/bin/python -m pip install -r steadfast-websocket/requirements.txt
