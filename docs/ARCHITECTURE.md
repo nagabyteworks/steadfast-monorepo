@@ -47,7 +47,12 @@ Domain contracts shared across frontend state and components live in
   Server-monitored rules are loaded from the API; UI-monitored rules are only
   monitored in the open browser tab. Both paths send progress and trigger
   requests to the API. An authenticated reconnect also signals the API
-  scheduler to reconcile immediately.
+  scheduler to reconcile immediately. Server-monitored lot stop-loss/target
+  levels are loaded from `GET /flattrade/risk/internal/lots` into a second
+  monitor and sent to `POST /flattrade/risk/internal/lots/trigger`. The API
+  tells the service to reload as soon as a user edits a rule or lot (the
+  `sync_risk` message on the loopback IPC port, collapsed over 100 ms); the
+  service also polls every two seconds as a safety net.
 - Flattrade is the live broker. The API rejects `/virtual`; legacy development
   can still expose Shoonya functionality.
 
@@ -168,10 +173,23 @@ still use the browser order path; automatic and manual exits are not serialized
 through a shared position-level exit service.
 
 The server monitor and API reject nonpositive/non-finite prices; the API also
-checks that the trigger reason matches a crossed fixed rule. The UI monitor
-ignores missing, invalid or older-than-30-second per-position quotes. The API
-does not independently verify quote age, so server-side stale-price rejection
-is not established. A target-trailing increment that cannot advance after
+checks that the trigger reason matches a crossed fixed rule. The WebSocket
+service stamps each trigger with the time it received the price, and the API
+rejects a server trigger whose price is older than five seconds (lot triggers
+require the stamp; symbol triggers are checked when it is present). The UI
+monitor ignores missing, invalid or older-than-30-second per-position quotes,
+and the API does not check the age of a price sent by the browser. A trigger the
+API did not act on is offered again five seconds after the API last answered
+while the rule or lot is still armed there. A lot is exited by only its own
+monitor (`server` or `ui`), and not while a position-level exit is running for
+its symbol. The position-level rule overrides its lots per kind: an armed
+parent stop-loss (fixed or trailing) removes the lots' stop-losses from
+monitoring, and an armed parent target removes their targets; the API applies
+this when listing lots for the server monitor and again when a trigger arrives.
+Trailing progress is stored without changing the rule revision, and a monitor
+switch merges onto the latest stored levels, so target trailing continues from
+the advanced levels on either side; progress made since the last push (about
+two seconds) is recomputed from the next price. A target-trailing increment that cannot advance after
 rounding is logged and left unchanged.
 
 Both current exit paths use a 2% LTP-based marketable-limit buffer with a
