@@ -74,10 +74,14 @@ if [[ ! -x "$ROOT/steadfast-api/node_modules/.bin/tsx" ]]; then
     exit 1
 fi
 
-echo "Installing WebSocket dependencies and building the frontend..."
-PATH="$SYSTEM_PATH" npm install --include=dev --no-package-lock --prefix steadfast-app
+echo "Installing frontend and WebSocket dependencies; checking TypeScript..."
+PATH="$SYSTEM_PATH" npm ci --include=dev --prefix steadfast-app
+PATH="$SYSTEM_PATH" npm run typecheck --prefix steadfast-app
 python3 -m venv steadfast-websocket/.venv
 steadfast-websocket/.venv/bin/python -m pip install -r steadfast-websocket/requirements.txt
+echo "Building the production frontend..."
+PROFILE=prod \
+VITE_BASE_URL="${VITE_BASE_URL:-https://trade.nagabyte.com}" \
 PATH="$SYSTEM_PATH" npm run build --prefix steadfast-app
 
 echo "Restarting Steadfast services..."

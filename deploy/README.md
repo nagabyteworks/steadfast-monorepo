@@ -93,9 +93,13 @@ Node.js 22.13 or newer and that the installed API systemd unit starts
 checks out the submodule revisions recorded by that commit, installs API
 development dependencies to run the TypeScript typecheck, prunes them for the
 production install while retaining the `tsx` runtime, installs WebSocket
-dependencies, builds the frontend, and restarts the API and WebSocket systemd
-services. It checks that both services are active and the API health endpoint
-responds; it does not verify the broker stream.
+dependencies, installs the frontend from its lockfile, builds the TypeScript
+app after running its TypeScript typecheck, forces the production profile, and
+sets `VITE_BASE_URL` (defaulting to `https://trade.nagabyte.com`) for the
+production bundle. Set `VITE_BASE_URL` when deploying to a different HTTPS API
+origin. It then restarts the API and WebSocket systemd services and checks that
+both are active and the API health endpoint responds; it does not verify the
+broker stream.
 
 The checkout and its submodules must be clean, including generated tracked
 symbol files; preserve and resolve any local changes before running it. The
