@@ -41,6 +41,13 @@ them**. For deviations and blockers see [implementation status](IMPLEMENTATION_S
   implemented; existing positions may be left without virtual protection.
 - Rules and controls must be independent per position. SL, target and target
   trailing points are editable; confirmed state must be shown accurately.
+- Predefined SL/target toggles govern new entries only. Explicit add controls
+  must arm the chosen symbol or lot independently of those toggles, subject to
+  reconciliation, valid distances and broker-protection ownership checks.
+  Target Trailing (new entries) selects Server monitoring and locks that switch.
+- Server-selected virtual SL/target levels are evaluated on WebSocket price
+  ticks, including without a browser. Crossings request execution through the
+  API immediately; persistence and broker validation remain API responsibilities.
 
 ## Trailing and triggers
 

@@ -3,6 +3,34 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## SL/target controls and WebSocket synchronization: 2026-12-01
+
+| Validation | Observed result |
+| --- | --- |
+| Vue unit suite (`TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run`) | 124 passed across 19 files |
+| API suite (`TRADING_ENABLED=false npm test --prefix steadfast-api`) | 110 passed, including typecheck and the trailing progress/exit contract regression |
+| Python configuration suite (`env -u PROFILE TRADING_ENABLED=false .venv/bin/python -m unittest test_config`) | 12 passed |
+| Python startup, Flattrade lifecycle and risk suites (`TRADING_ENABLED=false PROFILE=dev .venv/bin/python -m unittest test_startup test_flattrade_lifecycle test_risk_monitor`) | 67 passed |
+| Vue typecheck and production build | Passed; existing large-chunk warning |
+| Python syntax checks through Pylance | No syntax errors in changed Python files |
+
+Regressions cover manual add with predefined switches off, immediate recovered
+rule mirrors, forced Server selection, per-lot identity and sibling isolation,
+late refreshes after edits, compact desktop/mobile cells, and omission of flat
+position broker levels. WebSocket tests cover live trailing-SL display updates,
+matching revisions, no backward movement from older API snapshots, tick-driven
+exits without browser clients, progress-before-exit ordering and failed-progress
+retry behavior. The API contract regression demonstrates that an unflushed
+trailing stop crossing is rejected and the flushed level permits exactly one
+mocked exit.
+
+A local browser check confirmed that conflicting persisted target-trailing/UI
+preferences restore Server with a disabled input, and disabling new-entry
+target trailing unlocks it. Broker-connected UI flows were not exercised;
+protection controls and tick/execution paths were verified with mocked tests.
+No live broker orders were placed and nothing was deployed. These results do
+not certify feed latency, broker acceptance, fills or outage recovery.
+
 ## Coverage and Net P&L layout: 2026-12-01
 
 | Package / scope | Baseline | Final | Target |

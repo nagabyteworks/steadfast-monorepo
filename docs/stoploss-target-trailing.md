@@ -41,11 +41,14 @@ TSL and TT are mutually exclusive. Turning one on turns the other off, in the gl
 
 The exit is a marketable **limit** order priced 2% through the last price (rounded to 0.05). Flattrade rejects API market orders (`ALGO_CHK`), so this is how a market-like exit is sent. Server exits are never retried automatically, because an order may have reached the broker even if the response was lost. Verify with Flattrade when a rule reports `failed`.
 
-## 2. Who watches the price: the "Trigger from app (UI)" toggle
+## 2. Who watches the price: "Virtual SL / Target Monitor"
 
 This switch selects the **virtual** monitor. TT milestones always run on the
 server, including with the tab closed; if the server is offline the existing
 broker order stays at its last accepted level until filled, cancelled or expired.
+Enabling **Target Trailing (new entries)** selects **Server** and disables this
+switch. Turning that default off unlocks monitor selection; it does not switch
+off existing protection.
 
 | Toggle | `monitor` | Watched by | Works when the page is closed |
 | --- | --- | --- | --- |
@@ -55,6 +58,10 @@ broker order stays at its last accepted level until filled, cancelled or expired
 * New rules take the monitor from the toggle at the time they are created.
 * Flipping the toggle re-assigns armed rules (`PATCH` with `monitor`). The API refuses a server trigger when the stored rule is already `ui`; this does not guarantee that simultaneous UI and server exits cannot race.
 * In UI mode, trailing changes are saved back to the API, so the SL/target shown stay in sync.
+* In Server mode, runtime trailing-SL levels are pushed over the WebSocket as
+  `risk_progress`, checked against the rule revision, and cannot be rolled
+  backwards by an older account refresh. The service persists the current
+  trailing level before requesting an exit against it.
 * The price logic in the browser (`evaluateUiRiskRule` in `useUiRiskTriggers.ts`) mirrors `evaluate` in `risk_monitor.py`.
 
 ## 3. Predefined protection (the toggles on the trade page)
@@ -80,6 +87,13 @@ broker order stays at its last accepted level until filled, cancelled or expired
   order ID and confirmed state; if none exists, verify the position and
   switch TT off and back on. Never resubmit an order with an uncertain outcome.
 * SL and target values in a row can be edited by clicking them (Enter saves, Esc cancels, empty removes). `+` / `-` move the level by 1 point.
+* The add SL/target buttons work even with predefined new-entry switches off.
+  They use the configured positive point distances and apply only to the
+  selected symbol or lot. Lot controls synchronize missing ledger records
+  first; missing allocations are reported rather than assigned to another lot.
+* Table cells show values and concise On/Off/status buttons. Broker order and
+  confirmation details are in tooltips instead of repeated static labels.
+  Flat positions and closed lots do not display historical broker-stop levels.
 
 Browsers that already stored toggle values keep them; the new defaults apply to fresh browsers (or after clearing site data).
 
@@ -89,7 +103,8 @@ Browsers that already stored toggle values keep them; the new defaults apply to 
 App --POST /flattrade/risk/rules/:tsym/default (reconciled defaults)--> API
 App --POST /flattrade/risk/rules/:tsym/manual (reconciled manual)----> API
 App --PATCH/DELETE /flattrade/risk/rules/:tsym----------------------> API (SQLite risk_rule)
-                                                       | GET /internal/rules (monitor = server only, every 2 s)
+                                                       | sync_risk IPC notification; GET /internal/rules
+                                                       | (server only; every 2 s as recovery fallback)
                                                        v
                                   WebSocket service: subscribes to the tokens,
                                   evaluates each tick, moves trailing levels
@@ -98,7 +113,8 @@ App --PATCH/DELETE /flattrade/risk/rules/:tsym----------------------> API (SQLit
                                        v
                                   API: claims the rule once, finds the open position,
                                   places the exit order, records status + message
-App <--GET /flattrade/risk/rules (every 5 s with account refresh)-- shows levels and the outcome
+App <--WebSocket risk_progress---------------- runtime trailing-SL levels
+App <--GET /flattrade/risk/rules (3 s account refresh)-- persisted rules and outcomes
 ```
 
 In UI mode the browser evaluates ticks and requests an exit through the risk API.

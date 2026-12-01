@@ -18,6 +18,19 @@ See [architecture](ARCHITECTURE.md#monitoring-and-exits) for manual/partial
 exit coordination and [test status](TEST_STATUS.md) for mocked verification.
 Exchange acceptance, market fills and outage recovery are not live-certified.
 
+**Protection-controls follow-up (2026-12-01):** Manual symbol additions no longer
+depend on new-entry enable switches, saved levels immediately clear recovered
+reconciliation mirrors, and old in-flight rule/lot refreshes cannot overwrite
+completed edits. Fill-derived lot IDs match the API ledger and missing records
+are synchronized before editing. Target Trailing (new entries) locks the monitor
+to Server. Protection cells omit static status prefixes and closed-row broker
+levels; confirmation details remain in tooltips. Server virtual crossings run
+on WebSocket ticks, with live trailing-SL progress pushed to the app and flushed
+before API exit validation. Broker-managed target trailing remains unchanged.
+See the latest [test status](TEST_STATUS.md) for mocked validation and limits.
+This supersedes earlier table descriptions of disabled-default manual additions
+and monitor selection while new-entry target trailing is enabled.
+
 | Requirement | Status | Evidence and limitations | Remaining work / dependencies |
 | --- | --- | --- | --- |
 | API TypeScript and ESM conversion | TESTED | API runtime and tests are TypeScript in `steadfast-api/src/` and `steadfast-api/test/`; the package uses native ESM and NodeNext resolution with no CommonJS `require`/`module.exports`. `npm run typecheck --prefix steadfast-api` and all 77 API tests pass. | No known migration work remains; preserve the ESM import/export and layered source conventions in future API changes. |

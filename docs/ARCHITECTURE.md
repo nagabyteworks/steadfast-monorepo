@@ -53,6 +53,15 @@ Domain contracts shared across frontend state and components live in
   tells the service to reload as soon as a user edits a rule or lot (the
   `sync_risk` message on the loopback IPC port, collapsed over 100 ms); the
   service also polls every two seconds as a safety net.
+  Virtual price crossings are evaluated on each WebSocket tick, even with no
+  browser connected; the API does not poll prices to decide these crossings.
+  The service broadcasts `risk_progress` for runtime trailing-SL levels on
+  connection, rule sync and changed ticks. The app accepts only matching,
+  armed, server-monitored revisions and never rolls a trail backwards when
+  an older API refresh arrives. Before reporting a trailing-SL crossing, the
+  service flushes its current level to `/internal/progress` so API validation
+  uses that level rather than an older persisted stop. Progress writes for a
+  runtime rule are serialized; failed sync writes remain dirty for retry.
 - Flattrade is the live broker. The API rejects `/virtual`; legacy development
   can still expose Shoonya functionality.
 
@@ -104,6 +113,15 @@ the [Flattrade charges](https://flattrade.in/charges/) and
 broker contract note for final charges.
 
 ## Rule creation and persistence flow
+
+The predefined SL/target switches apply to new-entry defaults, not explicit
+manual additions. A symbol's add buttons reconcile and save only the selected
+kind, then immediately mirror the confirmed response. Lot controls use the
+server's `symbol:order:L<index>` IDs and synchronize a missing ledger before
+saving; an unavailable allocation is reported rather than guessed. Completed
+saves invalidate older in-flight rule/lot reads so they cannot hide a new level.
+Target Trailing (new entries) forces the virtual monitor to Server and disables
+its input, including when restoring conflicting saved browser preferences.
 
 The app schedules default protection after an entry submission and position
 refresh. `POST /flattrade/risk/rules/:tsym/default` requests a position book,
