@@ -124,9 +124,10 @@ Target Trailing (new entries) forces the virtual monitor to Server and disables
 its input, including when restoring conflicting saved browser preferences.
 
 Lot-wise mode controls expansion on desktop and mobile; there is no separate
-expand button in Select. Symbol SL/target editors remain available alongside
-lot editors. Only an aggregate broker stop owns those symbol editors; lot
-orders still require the managed exit path even though symbol editing is allowed.
+expand button in Select. A compact SL-LMT column between Side and SL controls
+broker-stop creation independently of Target trailing. The SL cell edits all
+lot triggers when broker orders exist, displaying Mixed if they differ; lot
+SL cells edit only their own trigger. Symbol targets remain separate.
 In lot-wise mode the trailing button configures all eligible lots directly,
 without replacing the independent symbol rule.
 
@@ -185,12 +186,25 @@ trusted independent verification source, remain unimplemented.
 
 ## Monitoring and exits
 
-**Broker target trailing (Flattrade).** [Trailing protection](../steadfast-api/src/services/trailingProtection.ts)
+**Independent per-lot broker SL-LMT (Flattrade).** [Trailing protection](../steadfast-api/src/services/trailingProtection.ts)
 persists entry settings with an order correlation tag before entry submission.
 The reconciler matches fills before arming protection, independent of the entry
 tab. [Broker stops](../steadfast-api/src/services/brokerStops.ts) persist an
-order ID and versioned operation for each symbol or lot in SQLite. An
-authenticated WebSocket monitor receives target-only subscriptions. A fresh
+order ID and versioned operation for each lot in SQLite. Legacy aggregate
+orders are supported only for existing ownership/exit/cancellation, not new
+placement. The broker-stop preference is default-On, persisted per account
+and symbol as explicit opt-outs in `broker_stop_disabled`. It is independent
+of `lot_wise_symbol` and rule mode. Static broker stops allow null target/step.
+The entry header carries protection intent even with target trailing Off;
+the API reconciles fill allocations before placing one DAY SL-LMT per lot.
+Missing contract lot/tick sizes are verified via GetSecurityInfo.
+`PUT /flattrade/risk/broker-stop/:tsym` enables or requests cancellation of
+the lot orders; `PATCH` edits every trigger. Lot protection edits modify a
+single order. Both acknowledge intent, not confirmed broker state.
+The public rules snapshot includes opt-outs and broker-confirmed order state.
+
+An authenticated WebSocket monitor receives target-only subscriptions only
+for broker stops with target trailing enabled. A fresh
 quote for the matching exchange and token, with the current rule revision,
 requests a modification of the same SL-LMT at the milestone;
 neither virtual monitor submits stops for the covered quantity. Broker books
@@ -203,10 +217,18 @@ aggregate exit first reduces the protective quantity, then waits for broker
 confirmation before submitting a separate limit for only the released quantity.
 Lot exits instead convert the selected lot's order; sibling stops are not
 cancelled. Ambiguous submissions block another exit for that scope.
-In lot-wise mode a separate symbol SL/target can also request this conversion
+With either table expansion setting, a separate symbol SL/target can request this conversion
 when its level crosses first. It never submits a second sell alongside an
 owned stop. Unconfirmed orders render as Pending/Check broker, not confirmed
 editable prices.
+
+Turning target trailing Off clears the stop's trailing step but does not cancel
+it. Turning SL-LMT Off persists the opt-out before cancellation; ownership
+remains until broker terminal evidence. Startup recovery verifies saved
+lifecycle identity before default-On lot orders are armed. Missing/rejected
+coverage is actionable and must not be automatically restored into a state that
+resubmits rejected orders. Missing book orders retain uncertain ownership.
+No live broker acceptance/fill certification is implied by these flows.
 
 The WebSocket risk monitor evaluates server-selected fixed SL/target and
 trailing modes from LTP. The optional UI monitor evaluates UI-selected rules

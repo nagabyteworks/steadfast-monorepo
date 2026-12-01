@@ -8,6 +8,29 @@ Statuses: **NOT STARTED**, **IN PROGRESS**, **IMPLEMENTED**, **TESTED**, and
 **BLOCKED**. An IN PROGRESS item may have passing tests for a subset of its
 behavior; that does not make the entire requirement TESTED.
 
+**Independent broker SL-LMT follow-up (2026-12-01 evening; supersedes the
+aggregate/target-trailing coupling described below):** SL-LMT has its own
+persisted, default-On symbol preference and compact table column between Side
+and SL. New protection always creates one order per verified open lot, whether
+Lot-wise is expanded or not. Static stops need neither a target nor target
+trailing. Entry intent includes stop points even with the predefined virtual SL
+toggle Off. Missing PositionBook lot/tick metadata is verified through
+GetSecurityInfo before allocation, rather than assuming PositionBook contains it.
+Saved virtual rules and On preferences are not broker-order confirmations.
+Pending, missing, rejected and partial coverage remain visibly unconfirmed;
+rejected/ambiguous batches are not blindly retried.
+
+The SL editor changes broker triggers (all lots from the symbol cell, one from
+a lot cell); existing order IDs are reused, with sell limits Rs 1 lower and buy
+limits Rs 1 higher. Disabling target trailing retains static SL-LMT protection;
+only the separate SL-LMT switch requests cancellation. Lot-wise and Target
+trailing columns are narrowed, and desktop/mobile controls remain synchronized.
+Legacy aggregate orders are retained for coordinated exit/cancellation and must
+be confirmed cancelled before replacement. Virtual independent TSL cannot be
+newly combined with broker SL-LMT; use target trailing or switch SL-LMT Off.
+This is mocked-test/browser verified, not live-certified or deployed; the
+reported account's actual broker rejection has not been inspected.
+
 **2026-12-01 update (supersedes the virtual target-trailing entries below):**
 Flattrade target trailing uses a broker SL-LMT for the position or for each
 independently enabled lot. The backend arms on reconciled fills and advances

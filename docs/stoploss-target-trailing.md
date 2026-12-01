@@ -2,8 +2,12 @@
 
 This document describes how stop-loss (SL), target, trailing stop-loss (TSL) and trailing target (TT) work in Steadfast, who watches the price, how to deploy it and how to debug it.
 
-**Safety:** Fixed SL/target and independent TSL are virtual. With TT on, the
-only automatic exit is the broker's SL-LMT. Feed, monitor, network or broker
+**Safety:** The separate **SL-LMT** switch is On by default and creates one
+broker stop per verified open lot, independently of target trailing and table
+expansion. Five lots require five orders. On is a preference, not broker
+confirmation: `!`, Pending or Check broker means protection is not confirmed.
+With broker SL-LMT Off, virtual SL/target protection remains available.
+Feed, monitor, network or broker
 failures, and triggered but unfilled limit orders, can leave a position open.
 Order submission is not confirmation of execution; verify fills with Flattrade.
 
@@ -36,6 +40,25 @@ A **rule** belongs to one open position (keyed by its trading symbol) and holds:
   the position closes only on fills.
 
 TSL and TT are mutually exclusive. Turning one on turns the other off, in the global toggles and in each position row.
+Virtual independent TSL cannot be newly enabled alongside broker SL-LMT;
+turn SL-LMT Off first, or use target trailing to advance broker triggers.
+
+### Broker SL-LMT control
+
+The compact **SL-LMT** column is between **Side** and **SL**. It is independent
+of **Target trailing**; switching trailing Off keeps broker stops in place.
+Lot-wise only expands/collapses the lots and is not required for separate orders.
+The SL value is the broker trigger. Click the symbol SL to change all lot
+triggers, or expand and edit one lot. A sell stop at 90 has limit 89; a buy stop
+at 110 has limit 111. Prices must be valid and tick-aligned. Different lot
+triggers display Mixed and remain individually editable.
+
+Turning SL-LMT Off requests cancellation of every owned lot order and waits
+for broker confirmation. Pending/missing/uncertain orders retain ownership
+and cannot authorize a duplicate exit or blind retry. Legacy symbol orders
+must be cancelled and confirmed before per-lot replacements can be enabled.
+If PositionBook omits contract metadata, the API verifies lot size and tick
+size via GetSecurityInfo; failure is actionable, not a protected UI state.
 
 ### Exit order
 
@@ -80,19 +103,23 @@ off existing protection.
   would put the SL/target at or below zero.
 * **Trailing stoploss**: new SL becomes a TSL. Turning it on also turns on Predefined Stoploss.
 * **Target Trailing** (on by default, 10 points): new target becomes a TT. **Enabling it also enables Predefined Stoploss and Predefined Target**, and disabling either of those disables Target Trailing.
-* **Target trailing** next to Target operates on that symbol, separately from
-  defaults for future entries. Use **Lot-wise** in column two for separate
-  orders, then toggle individual lot rows. Switch off active broker stops and
-  wait for cancellation before changing between aggregate and lot-wise modes.
-  Disabling or cancelling one lot returns its last confirmed SL/target to the
-  selected virtual monitor without changing siblings.
+* **Target trailing** next to Target operates separately from new-entry defaults
+  and broker SL-LMT enablement. Use **Lot-wise** in column two to expand the
+  individual orders. Every broker-protected lot already has its own SL-LMT,
+  even when collapsed; switching views does not cancel or combine those orders.
+  Disabling target trailing for a lot keeps its broker SL-LMT at the last
+  confirmed trigger without changing siblings. Only SL-LMT Off cancels the
+  broker orders, with virtual protection restored after confirmed cancellation.
   In Lot-wise mode the symbol's trailing button controls all eligible lots,
   without replacing separate symbol SL/target settings.
 * Upgrade the API, WebSocket service and app together. Existing virtual TT
   settings are not proof that a broker stop has been placed. Check the broker
   order ID and confirmed state; if none exists, verify the position and
-  switch TT off and back on. Never resubmit an order with an uncertain outcome.
-* SL and target values in a row can be edited by clicking them (Enter saves, Esc cancels, empty removes). `+` / `-` move the level by 1 point.
+  use the SL-LMT switch to request protection after resolving the reported
+  error. Never resubmit an order with an uncertain outcome.
+* SL and target values in a row can be edited by clicking them (Enter saves,
+  Esc cancels). Empty removes a virtual level; broker-owned SLs require the
+  SL-LMT switch for cancellation. `+` / `-` move the level by 1 point.
 * The add SL/target buttons work even with predefined new-entry switches off.
   They use the configured positive point distances and apply only to the
   selected symbol or lot. Lot controls synchronize missing ledger records
@@ -109,7 +136,8 @@ off existing protection.
   exits remaining lots, converting existing protective orders where applicable.
   A symbol rule does not reactivate disabled lot levels. The symbol's monitor
   selection takes precedence for combined monitoring. Symbol independent TSL
-  requires Lot-wise off; lot target trailing remains broker SL-LMT protection.
+  requires both Lot-wise and broker SL-LMT off; lot target trailing remains
+  broker SL-LMT protection.
 * Action and recovery messages appear below Close All/Cancel Orders for ten
   seconds. A new message replaces the previous one and restarts the lifetime.
   Reconciliation errors include the reason and required follow-up instead of
@@ -118,6 +146,14 @@ off existing protection.
 Browsers that already stored toggle values keep them; the new defaults apply to fresh browsers (or after clearing site data).
 
 ## 4. Data flow
+
+Broker SL-LMT intent is carried with entry orders or requested using
+`PUT /flattrade/risk/broker-stop/:tsym`; `PATCH` edits all lot triggers.
+Verified fills and contract metadata allocate individual broker orders, and
+order-book reconciliation confirms their identities, quantities and prices.
+The rules snapshot includes persisted SL-LMT opt-outs and broker order states.
+The virtual-rule flow below remains separate; broker trailing milestones modify
+existing stops instead of placing parallel exits.
 
 ```
 App --POST /flattrade/risk/rules/:tsym/default (reconciled defaults)--> API

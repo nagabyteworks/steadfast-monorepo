@@ -17,15 +17,23 @@ them**. For deviations and blockers see [implementation status](IMPLEMENTATION_S
 
 ## Virtual protection and first fill
 
-- Fixed SL/target and independent trailing SL remain virtual. With **target
-  trailing** enabled, the server uses the virtual target only as a milestone;
-  the broker holds the only automatic exit, a DAY SL-LMT. A long uses a sell
+- **SL-LMT** is a separate, default-On switch per symbol, independent of Target
+  trailing and Lot-wise expansion. Each verified open lot gets its own broker
+  DAY SL-LMT: five whole lots require five distinct orders, never one aggregate
+  symbol order. Target trailing only controls advancement of these stops.
+  With SL-LMT Off, virtual SL/target monitoring remains available. A long uses a sell
   limit ₹1 below its trigger; a short uses a buy limit ₹1 above. Triggering a
   limit order does not guarantee a fill.
-- Lot-wise mode gives each enabled lot its own broker order. Switching off one
-  lot or cancelling its stop at Flattrade returns only its remaining quantity
-  to virtual monitoring after confirmed cancellation. Sibling orders remain
-  unchanged. Without lot-wise mode the switch applies to the whole symbol.
+- Turning Target trailing Off must not cancel broker SL-LMT orders. The SL-LMT
+  switch cancels the symbol's lot orders, with ownership retained until broker
+  confirmation. A cancellation at Flattrade returns only that remaining lot to
+  virtual monitoring; sibling orders remain unchanged. Do not silently retry a
+  rejected or ambiguous protection batch.
+- With SL-LMT enabled, the SL cell is the broker trigger editor. Editing the
+  symbol cell updates every lot's existing order; an individual lot edit updates
+  only that lot. Limits remain one rupee beyond each trigger in the exit direction.
+  Mixed triggers are explicitly shown as Mixed. Broker confirmations, not saved
+  rule flags, determine whether editable protected prices can be displayed.
 - The reference for the initial SL/target is the **first executed fill of the
   current open-position lifecycle**, not LTP, broker average, an order price or
   a later added fill. Keep weighted average separately for P&L.
@@ -48,6 +56,9 @@ them**. For deviations and blockers see [implementation status](IMPLEMENTATION_S
   with an active broker stop, a symbol crossing must coordinate an exit through
   that order instead of placing a duplicate exit.
 - Lot-wise controls expansion and collapse; Select contains only selection.
+  Keep Lot-wise and Target trailing columns compact; place SL-LMT between Side
+  and SL. A default-On preference without confirmed orders must show a warning,
+  not imply broker protection.
   An empty open-position protection cell shows its add control without a
   placeholder dash. Keep the existing price-adjustment buttons on set levels.
 - Show actionable errors below Close All/Cancel Orders for ten seconds or

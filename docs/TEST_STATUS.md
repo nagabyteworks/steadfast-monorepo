@@ -3,6 +3,35 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Independent per-lot broker SL-LMT: 2026-12-01 evening
+
+This follow-up supersedes earlier aggregate-stop and trailing-toggle behavior.
+
+| Validation | Observed result |
+| --- | --- |
+| Vue unit suite (`TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run`) | 137 passed across 20 files |
+| API suite (`TRADING_ENABLED=false npm test --prefix steadfast-api`) | 121 passed |
+| Vue and API `npm run typecheck --prefix <package>` | Passed |
+| Vue production build (`TRADING_ENABLED=false npm run build --prefix steadfast-app`) | Passed; existing large-chunk warning |
+| Mocked desktop component browser check, 1280px | Side / SL-LMT / SL order; five expanded lots; editing symbol trigger updated all five; collapse removed lot rows |
+| Mocked mobile component browser check, 390 x 844 | Five expanded lot cards; document width 376px, with no horizontal page overflow |
+
+Regressions cover five broker orders for five lots, default-On entry intent
+without virtual predefined SL or target trailing, missing contract metadata
+verification, individual and bulk trigger edits preserving broker IDs, static
+SL-only orders, trailing Off retaining stops, explicit cancellation/re-enable,
+broker rejection without blind retry, missing-book uncertainty, verified
+startup recovery, separate symbol targets and coordinated exits. UI tests
+distinguish enabled intent from confirmed coverage and keep virtual-lifecycle
+fixtures explicitly opted out of broker protection.
+
+The desktop Lot-wise, Target trailing and SL-LMT columns measured 46px, 62px
+and 68px respectively. Browser transport and test broker calls were mocked.
+The temporary browser harness was deleted and its Vite server stopped.
+No live API service or broker orders were used, nothing was deployed, and the
+reported account's actual rejection was not inspected. Python production code
+was unchanged and its suite was not rerun for this follow-up.
+
 ## Symbol/lot protection controls follow-up: 2026-12-01
 
 | Validation | Observed result |
