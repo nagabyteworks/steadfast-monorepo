@@ -3,6 +3,32 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Mandatory server trailing and entry-order groups: 2026-12-01 follow-up
+
+This section supersedes earlier snapshots below that describe independent
+per-contract stops, browser triggers, optional target trailing, or trailing
+stop-loss behavior.
+
+| Validation | Observed result |
+| --- | --- |
+| Vue unit suite (`TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run`) | 77 passed across 19 files |
+| API suite (`TRADING_ENABLED=false npm test --prefix steadfast-api`) | 91 passed |
+| Vue and API typechecks | Passed (`npm run typecheck --prefix steadfast-app` and `npm run typecheck --prefix steadfast-api`) |
+| Risk coverage (`TRADING_ENABLED=false npm run test:risk:coverage --prefix steadfast-app`) | 19 passed; 91.09% statements/lines, 75.83% branches, and 100% functions overall; per-file thresholds passed |
+| Vue production build (`TRADING_ENABLED=false npm run build --prefix steadfast-app`) | Passed; existing large-chunk warning |
+
+Regressions cover mandatory positive SL/target/trailing entry settings with
+server monitoring, grouped row display and ₹1 trigger changes, removal of
+browser risk-progress handling, sync invalidation for in-flight snapshots, and
+managed exits routed through the lot API even when the local ledger is empty.
+Protection methods cannot send a disable request. API tests cover grouped
+stops, target milestone advancement on the same SL-LMT, broker cancellation
+confirmation, ownership, and partial exits.
+
+All broker calls were mocked. No real orders, deployment, or live broker
+acceptance/fill behavior were tested. The build emitted only the existing
+large-chunk warning.
+
 ## Independent per-lot broker SL-LMT: 2026-12-01 evening
 
 This follow-up supersedes earlier aggregate-stop and trailing-toggle behavior.
