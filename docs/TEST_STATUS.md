@@ -3,6 +3,73 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Coverage and Net P&L layout: 2026-12-01
+
+| Package / scope | Baseline | Final | Target |
+| --- | --- | --- | --- |
+| Vue app, all included `src/**/*.{ts,vue}` | 36.98% statements/lines, 67.69% branches, 55.21% functions | 39.70% statements/lines, 71.78% branches, 55.59% functions | 90% each |
+| API, `src/**/*.ts` with Node test coverage | 86.11% lines, 74.09% branches, 85.95% functions | 86.11% lines, 74.09% branches, 85.95% functions | 90% each reported metric |
+| WebSocket, Python production modules with branch coverage | 76.35% statements, 64.33% branches | 80.88% statements, 69.33% branches | 90% each reported metric |
+
+Files changed: added `steadfast-app/src/components/PnlComponent.test.ts`;
+expanded `steadfast-app/src/composables/usePnlCalculations.test.ts` and
+`steadfast-websocket/test_startup.py`; changed `steadfast-app/src/components/PnlComponent.vue`
+and `steadfast-app/src/pages/app/TradeView.vue` for responsive Net P&L
+presentation; added the focused coverage script in `steadfast-app/package.json`.
+
+The overall 90% target is **not met**. The frontend remains limited by
+uncovered application pages and composables, including `TradeView.vue`
+(0% in this run), `useTradeView.ts` (0%), and `useManageBroker.ts` (4.96%).
+API gaps include `routes/shoonya.ts` (56.42% lines), `routes/flattrade.ts`
+(77.70%), and `services/trailingProtection.ts` (81.90%). WebSocket gaps
+include `shoonya/shoonya_websocket.py` (70%), `main.py` (79%), and
+`flattrade/flattrade_websocket.py` (74%). The API and Python coverage tools
+also do not provide all four requested metrics, so these package results
+cannot be combined into an honest monorepo-wide four-metric percentage.
+
+| Validation | Final result |
+| --- | --- |
+| API suite with `TRADING_ENABLED=false` and source coverage | 109 passed |
+| Vue suite with `TRADING_ENABLED=false` and source coverage | 115 passed |
+| WebSocket configuration suite, with `PROFILE` unset | 12 passed |
+| WebSocket startup, Flattrade lifecycle, and risk-monitor suites with `PROFILE=dev` | 62 passed |
+| API and Vue typechecks | Passed |
+| Production Vue build | Passed; existing large-chunk warning |
+| P&L calculation module, `npm run test:pnl:coverage --prefix steadfast-app` | 10 passed; 100% statements, 90.37% branches, 100% functions, 100% lines |
+
+The P&L summary now uses responsive columns, and the daily buy/sell/net values
+wrap as separate responsive metrics rather than clipping the Net P&L at the
+right edge. A focused component test verifies all eight summary metrics and
+the complete Net P&L value. Additional deterministic calculation tests cover
+both broker books, charges, invalid values, and price-field fallbacks.
+Five mocked Shoonya lifecycle tests cover credentials, quote delivery,
+subscriptions, cleanup, and SDK initialization. No live broker requests,
+credentials, accounts, or orders were used.
+
+Reproduce the package coverage reports with:
+
+```sh
+cd steadfast-api
+TRADING_ENABLED=false node --import=tsx --test --experimental-test-coverage --test-coverage-include='src/**/*.ts' test/*.test.ts
+
+cd ../steadfast-app
+TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run --coverage --coverage.reporter=text '--coverage.include=src/**/*.{ts,vue}'
+
+cd ../steadfast-websocket
+env -u PROFILE TRADING_ENABLED=false .venv/bin/python -m coverage run --branch --source=. --omit='test_*.py' -m unittest test_config
+TRADING_ENABLED=false PROFILE=dev .venv/bin/python -m coverage run --append --branch --source=. --omit='test_*.py' -m unittest test_startup test_flattrade_lifecycle test_risk_monitor
+.venv/bin/python -m coverage report -m
+```
+
+Run the API command from `steadfast-api` (as shown) and the Vue command from
+the repository root. The Python commands run `test_config` with `PROFILE`
+unset, then run the remaining suites with `PROFILE=dev`. The 90% enforced
+command currently applies to the P&L calculation module only;
+package-wide 90% enforcement remains blocked by the measured gaps above.
+An initial combined Python invocation incorrectly set `PROFILE=dev` for
+`test_config`; the profile-separated rerun passed. These tests are code-level
+evidence only, not live-trading or deployment certification.
+
 ## Broker target trailing: 2026-12-01
 
 | Validation | Observed result |
