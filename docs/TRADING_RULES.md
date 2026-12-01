@@ -41,6 +41,18 @@ them**. For deviations and blockers see [implementation status](IMPLEMENTATION_S
   implemented; existing positions may be left without virtual protection.
 - Rules and controls must be independent per position. SL, target and target
   trailing points are editable; confirmed state must be shown accurately.
+- With Lot-wise on, symbol SL/target levels are separate from lot levels.
+  Symbol protection has priority on simultaneous crossings, but an earlier
+  lot crossing exits that lot; a later symbol crossing exits remaining lots.
+  Do not disable lot levels merely because a symbol level exists. For a lot
+  with an active broker stop, a symbol crossing must coordinate an exit through
+  that order instead of placing a duplicate exit.
+- Lot-wise controls expansion and collapse; Select contains only selection.
+  An empty open-position protection cell shows its add control without a
+  placeholder dash. Keep the existing price-adjustment buttons on set levels.
+- Show actionable errors below Close All/Cancel Orders for ten seconds or
+  until replaced by a newer message. A requested or acknowledged broker order
+  is not confirmed protection: show Pending/Check broker until verified.
 - Predefined SL/target toggles govern new entries only. Explicit add controls
   must arm the chosen symbol or lot independently of those toggles, subject to
   reconciliation, valid distances and broker-protection ownership checks.

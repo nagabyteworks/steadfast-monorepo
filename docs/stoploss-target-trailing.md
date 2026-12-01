@@ -74,6 +74,10 @@ off existing protection.
   protection with Flattrade. Flagged symbols cannot be rearmed automatically;
   a manual resolution workflow is not yet implemented. Startup and broker
   reconciliation failures suspend existing rules; manual exits remain available.
+  A verified explicit addition can clear the specific missing-configuration
+  marker, but not a lifecycle/order discrepancy. Invalid point distances are
+  reported before suspending existing protection; reduce the distance if it
+  would put the SL/target at or below zero.
 * **Trailing stoploss**: new SL becomes a TSL. Turning it on also turns on Predefined Stoploss.
 * **Target Trailing** (on by default, 10 points): new target becomes a TT. **Enabling it also enables Predefined Stoploss and Predefined Target**, and disabling either of those disables Target Trailing.
 * **Target trailing** next to Target operates on that symbol, separately from
@@ -82,6 +86,8 @@ off existing protection.
   wait for cancellation before changing between aggregate and lot-wise modes.
   Disabling or cancelling one lot returns its last confirmed SL/target to the
   selected virtual monitor without changing siblings.
+  In Lot-wise mode the symbol's trailing button controls all eligible lots,
+  without replacing separate symbol SL/target settings.
 * Upgrade the API, WebSocket service and app together. Existing virtual TT
   settings are not proof that a broker stop has been placed. Check the broker
   order ID and confirmed state; if none exists, verify the position and
@@ -94,6 +100,20 @@ off existing protection.
 * Table cells show values and concise On/Off/status buttons. Broker order and
   confirmation details are in tooltips instead of repeated static labels.
   Flat positions and closed lots do not display historical broker-stop levels.
+  Empty open-position cells show only the add control, not an extra dash.
+  Broker levels show Pending/Check broker until the SL-LMT is confirmed.
+* Lot-wise On automatically expands the lots; Off collapses them. There is no
+  separate arrow in Select. While On, fixed symbol and lot levels are separate
+  and both remain active: the first crossing executes, with symbol priority
+  on simultaneous crossings. A lot crossing exits that lot; a symbol crossing
+  exits remaining lots, converting existing protective orders where applicable.
+  A symbol rule does not reactivate disabled lot levels. The symbol's monitor
+  selection takes precedence for combined monitoring. Symbol independent TSL
+  requires Lot-wise off; lot target trailing remains broker SL-LMT protection.
+* Action and recovery messages appear below Close All/Cancel Orders for ten
+  seconds. A new message replaces the previous one and restarts the lifetime.
+  Reconciliation errors include the reason and required follow-up instead of
+  only "ACTION REQUIRED".
 
 Browsers that already stored toggle values keep them; the new defaults apply to fresh browsers (or after clearing site data).
 

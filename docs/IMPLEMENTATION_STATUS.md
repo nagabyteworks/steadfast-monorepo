@@ -31,6 +31,22 @@ See the latest [test status](TEST_STATUS.md) for mocked validation and limits.
 This supersedes earlier table descriptions of disabled-default manual additions
 and monitor selection while new-entry target trailing is enabled.
 
+**Table-controls follow-up (2026-12-01):** Lot-wise now owns expansion and
+collapse, with no separate Select-column arrow. Symbol fixed SL/target editors
+remain independent from lots; in Lot-wise mode the first crossed level wins,
+with symbol priority on simultaneous crossings. Broker-covered lots exit through
+their existing orders, never a parallel sell. The all-lots trailing control
+enables/disables scoped broker stops without overwriting the symbol rule.
+Pending/uncertain broker levels are not shown as confirmed editable prices.
+The missing-configuration marker no longer blocks a verified first manual
+addition, and invalid distances do not suspend an existing valid target.
+Detailed errors appear below Close All/Cancel Orders for ten seconds and restart
+on replacement. Empty add cells no longer also show a dash; adjustment buttons
+remain on set levels. Symbol independent TSL is explicitly blocked in Lot-wise
+mode; convert it to fixed SL or use broker trailing on lots. This supersedes
+the older table's persisted independent expansion and lot-override descriptions.
+Tests and browser checks use mocked data only; no live acceptance/fill claims.
+
 | Requirement | Status | Evidence and limitations | Remaining work / dependencies |
 | --- | --- | --- | --- |
 | API TypeScript and ESM conversion | TESTED | API runtime and tests are TypeScript in `steadfast-api/src/` and `steadfast-api/test/`; the package uses native ESM and NodeNext resolution with no CommonJS `require`/`module.exports`. `npm run typecheck --prefix steadfast-api` and all 77 API tests pass. | No known migration work remains; preserve the ESM import/export and layered source conventions in future API changes. |

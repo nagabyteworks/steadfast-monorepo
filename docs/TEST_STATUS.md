@@ -3,6 +3,54 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Symbol/lot protection controls follow-up: 2026-12-01
+
+| Validation | Observed result |
+| --- | --- |
+| Vue unit suite (`TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run`) | 132 passed across 20 files |
+| API suite (`TRADING_ENABLED=false npm test --prefix steadfast-api`) | 117 passed, including typecheck |
+| Vue and API `npm run typecheck --prefix <package>` | Passed |
+| Vue production build (`TRADING_ENABLED=false npm run build --prefix steadfast-app`) | Passed; existing large-chunk warning |
+| Local component browser check with mocked Axios transport | Desktop Lot-wise expansion/collapse, all-lots trailing On/Off, independent symbol editors, and add cells without a dash passed |
+| Mobile component browser check, 390 x 844 | Two lot cards expanded and collapsed with Lot-wise; no horizontal page overflow |
+
+Focused regressions verify:
+
+- A verified first manual addition clears only the missing-configuration
+  marker. Contradictory lifecycle flags remain blocked with detailed reasons.
+- An invalid SL distance returns a specific correction without suspending an
+  existing target; a corrected SL can then be added.
+- Manual symbol/lot trailing places a mocked real `SL-LMT`, waits for broker
+  cancellation, and can be re-enabled. Unconfirmed levels render Check broker
+  rather than editable confirmed prices.
+- Symbol SL/target remain separate from lot levels. Long/short first-crossing
+  selection, earlier lot exits, subsequent symbol exits of remaining lots,
+  disabled lot levels, and symbol monitor precedence are covered.
+- A symbol target crossing converts existing lot stops to LMT exits; repeated
+  requests do not create duplicate sells. Existing Close All/selected/count
+  managed-exit routing remains covered.
+- Symbol independent TSL is explicitly rejected in Lot-wise mode rather than
+  silently left unmonitored; fixed symbol SL and lot broker trailing remain
+  available.
+- The Select-column expander is absent, Lot-wise controls desktop/mobile
+  expansion, and empty add cells have no extra dash. Set-level adjustment
+  buttons are preserved.
+- Notification replacement resets the ten-second lifetime, including in the
+  navigation timer, and messages include recovery reasons.
+
+Changed implementation is in the app's protection/risk/lot composables,
+protection/global stores, positions/notification/broker-level components and
+trade view; API changes cover risk/lot routes, effective lot levels, manual
+rule merging and trailing-mode validation. Related tests are in existing
+component/composable/API files plus `NotificationComponent.test.ts`.
+
+The browser used a temporary standalone component harness with mock transport,
+not a broker-connected account. It was removed and its local Vite server was
+stopped. No API service was started for browser verification, no broker orders
+were placed, and nothing was deployed. Python/WebSocket production code was
+unchanged and its suite was not rerun for this follow-up. Acceptance, fills,
+live timing and outage recovery remain unverified.
+
 ## SL/target controls and WebSocket synchronization: 2026-12-01
 
 | Validation | Observed result |

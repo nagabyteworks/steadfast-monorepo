@@ -123,6 +123,13 @@ saves invalidate older in-flight rule/lot reads so they cannot hide a new level.
 Target Trailing (new entries) forces the virtual monitor to Server and disables
 its input, including when restoring conflicting saved browser preferences.
 
+Lot-wise mode controls expansion on desktop and mobile; there is no separate
+expand button in Select. Symbol SL/target editors remain available alongside
+lot editors. Only an aggregate broker stop owns those symbol editors; lot
+orders still require the managed exit path even though symbol editing is allowed.
+In lot-wise mode the trailing button configures all eligible lots directly,
+without replacing the independent symbol rule.
+
 The app schedules default protection after an entry submission and position
 refresh. `POST /flattrade/risk/rules/:tsym/default` requests a position book,
 trade book and second position book from Flattrade. It compares the position
@@ -139,7 +146,11 @@ the save checks the rule revision inside a transaction. Rules expire at the
 daily session cutoff. Reconciliation failures with an identifiable account
 and invalid or incomplete broker data persist a `RECONCILIATION_REQUIRED`
 record and suspend an armed rule.
-Once flagged, ordinary automatic/manual rule creation remains blocked. The
+Once flagged, ordinary automatic/manual rule creation remains blocked, except
+that a verified manual addition may clear the specific "no saved protection
+configuration" marker. Invalid point distances return an actionable validation
+error before suspending an existing rule; genuine lifecycle and order
+discrepancies remain blocked and retain their detailed reason. The
 scheduler attempts recovery on startup and later cycles, restoring a suspended
 rule only when current broker positions/trades reconstruct its saved lifecycle
 and any associated exit order is resolved. Backend startup suspends persisted
@@ -192,6 +203,10 @@ aggregate exit first reduces the protective quantity, then waits for broker
 confirmation before submitting a separate limit for only the released quantity.
 Lot exits instead convert the selected lot's order; sibling stops are not
 cancelled. Ambiguous submissions block another exit for that scope.
+In lot-wise mode a separate symbol SL/target can also request this conversion
+when its level crosses first. It never submits a second sell alongside an
+owned stop. Unconfirmed orders render as Pending/Check broker, not confirmed
+editable prices.
 
 The WebSocket risk monitor evaluates server-selected fixed SL/target and
 trailing modes from LTP. The optional UI monitor evaluates UI-selected rules
@@ -220,10 +235,17 @@ and the API does not check the age of a price sent by the browser. A trigger the
 API did not act on is offered again five seconds after the API last answered
 while the rule or lot is still armed there. A lot is exited by only its own
 monitor (`server` or `ui`), and not while a position-level exit is running for
-its symbol. The position-level rule overrides its lots per kind: an armed
-parent stop-loss (fixed or trailing) removes the lots' stop-losses from
-monitoring, and an armed parent target removes their targets; the API applies
-this when listing lots for the server monitor and again when a trigger arrives.
+its symbol. With Lot-wise off, the aggregate rule overrides lot levels per kind.
+With Lot-wise on, separate fixed symbol and lot levels remain active. The
+monitor receives the nearer stop/target for each remaining lot, giving the
+symbol priority on simultaneous crossings while allowing a lot level to fire
+earlier. A symbol crossing therefore exits remaining lots through their scoped
+exit coordination. The symbol monitor takes precedence; disabled lot levels
+are not re-enabled by a symbol rule. Broker-managed lots expose only the
+separate symbol levels to this virtual monitor; their own stop/milestone remains
+broker-managed. Inherited entry-trailing templates are not separate symbol
+levels. Independent symbol TSL requires Lot-wise off; use lot broker target
+trailing otherwise.
 Trailing progress is stored without changing the rule revision, and a monitor
 switch merges onto the latest stored levels, so target trailing continues from
 the advanced levels on either side; progress made since the last push (about
@@ -235,6 +257,10 @@ fixed 0.05 tick. They do not implement the agreed fresh-depth, price-band and
 three-attempt cancellation/replacement policy. Monitoring, network and broker
 outages or unfilled orders can leave positions open. Only broker target trailing
 maintains a broker-side protective SL; there is no resting profit-target order.
+
+The latest action/recovery message appears below Close All/Cancel Orders for
+ten seconds. New messages replace it and restart the lifetime; navigation
+notification timers use the same duration and cannot clear newer text early.
 
 ## Security and recovery boundaries
 
