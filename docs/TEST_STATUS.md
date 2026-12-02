@@ -3,6 +3,23 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Manual SL-LMT wire format and HTTP rejections: 2026-12-03
+
+- Two new regressions first failed: manual stops used a different encoded
+  envelope from working limit orders, and HTTP 400 `Not_Ok` was reported as
+  uncertainty instead of a broker rejection.
+- The focused manual-stop/position-exit selection now passes **12 tests**.
+  New cases compare exact request envelopes with the working exit path,
+  assert encoded symbols/SL-LMT trigger and limit fields, expose HTTP 400
+  rejection details with session-key redaction, preserve partially submitted
+  order IDs/quantities, and retain uncertainty for timeouts, HTTP 500 and
+  contradictory replies containing an order ID. No automatic retries occur.
+- Another **36 tests** pass across broker stops, trading gates and route
+  account/session enforcement; API typecheck passes.
+  All broker responses are mocked; no live orders or
+  deployment. Supplied production logs show HTTP 400 invalid-request responses
+  but redact the exact broker message, so live acceptance is not established.
+
 ## Queued notifications, direct manual stops and history groups: 2026-12-02 UI revision
 
 - Seven targeted frontend suites passed **59 tests**: exact lone/queued timing,

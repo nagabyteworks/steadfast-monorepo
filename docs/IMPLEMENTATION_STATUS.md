@@ -19,6 +19,14 @@ validation uses mocks/local state; no live orders were placed, nothing was
 deployed, and broker acceptance, fills, outages, and end-to-end recovery have
 not been certified.
 
+Manual SL-LMT follow-up (2026-12-03): manual stops now share the working
+limit-order literal JSON request envelope and one-time symbol encoding.
+HTTP 4xx `Not_Ok` rejections without order IDs surface broker messages with
+session-key redaction, including partial submission failures. Supplied logs
+prove broker rejection, not the exact invalid field; live acceptance after
+the encoding fix remains unverified. Timeouts/5xx/ambiguous replies retain
+uncertainty without automatic retry.
+
 | Requirement | Status | Evidence and limitations | Remaining work / dependencies |
 | --- | --- | --- | --- |
 | API TypeScript and ESM conversion | TESTED | API runtime and tests are TypeScript in `steadfast-api/src/` and `steadfast-api/test/`; the package uses native ESM and NodeNext resolution with no CommonJS `require`/`module.exports`. The current suite and typecheck are recorded in [test status](TEST_STATUS.md). | Preserve the ESM import/export and layered source conventions in future API changes. |

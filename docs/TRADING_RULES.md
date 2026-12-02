@@ -58,6 +58,11 @@ These are requirements, not claims of live-broker certification. See
   permits ten-lot chunking and is stripped from the broker payload; without a
   hint, the entire quantity is submitted. Positive ordered prices, basic
   payload identity, session/account and trading gates remain.
+- Manual SL-LMT submits immediately on user confirmation using the same
+  request envelope as ordinary limit orders, retaining stop trigger and limit
+  prices. Explicit HTTP 4xx broker rejections without order IDs are shown as
+  rejections, not uncertainty. Timeouts/HTTP 5xx/missing acknowledgements stay
+  uncertain; neither case authorizes automatic resubmission.
 - This manual path does not modify existing owned stops or their target
   lifecycle, even when they are unconfirmed. Standalone stops are not
   automatically enrolled in server target trailing and do not relax entry

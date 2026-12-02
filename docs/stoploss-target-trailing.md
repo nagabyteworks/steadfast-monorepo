@@ -72,6 +72,13 @@ validates the full requested quantity. Basic valid prices/payload identity,
 account/session and trading gates remain. Standalone orders do
 not acquire managed target trailing or change mandatory entry protection.
 
+On confirmation, manual SL-LMT uses the same literal JSON request envelope as
+the working limit-order path, with `SL-LMT`, explicit trigger and explicit
+limit prices. It does not wait for the browser to detect a trigger. HTTP 4xx
+`Not_Ok` responses without order IDs display the broker rejection, with the
+session key redacted; timeouts, HTTP 5xx or ambiguous acknowledgements still
+require broker verification without automatic retry.
+
 Manual submission is permitted even alongside ambiguous existing stops.
 Broker acknowledgements do not
 prove fills; verify partial/uncertain totals before retrying, and manage other

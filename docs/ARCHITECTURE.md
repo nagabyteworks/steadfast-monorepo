@@ -65,6 +65,13 @@ actual position rather than the main selected option.
 `submitStopLossOrder` sends this snapshot to Flattrade `/stopOrder`, independently
 of verified lot history. The dedicated route retains trading/session/account
 and basic payload/price checks, but directly submits a new tagged PlaceOrder.
+Manual stops and working limit orders share the same literal
+`jData={...}&jKey=...` request envelope, with symbol encoding applied once.
+The stop keeps `prctyp: SL-LMT`, `trgprc` and the user-entered limit, rather
+than becoming a plain sell limit or waiting for a browser price trigger.
+Explicit HTTP 4xx `Not_Ok` rejections without an order ID return the broker
+message (session key redacted); timeouts, HTTP 5xx and ambiguous
+acknowledgements remain uncertain and are never retried automatically.
 It does not read OrderBook, resolve a contract CSV, inspect existing owned
 stops, acquire their lifecycle lock, or modify an existing order. An optional
 captured lot-size hint splits larger totals into ten-lot chunks and is never
