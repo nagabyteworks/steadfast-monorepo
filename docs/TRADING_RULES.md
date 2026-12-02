@@ -52,21 +52,25 @@ These are requirements, not claims of live-broker certification. See
   Dropdown lots start at the main Lot / Quantity value. Position/group plus
   actions use the actual symbol, exchange, product, lot size, side and remaining
   quantity, independently of the main selection.
-- Flattrade checks a fresh order book and updates an unfilled trigger-pending
-  SL-LMT matching symbol/exchange/product/side/quantity; otherwise it creates a
-  standalone stop. Larger totals are split into ten-lot orders, consuming each
-  existing matching ID at most once. Contract lots, positive ordered prices,
-  session and trading gates remain mandatory.
-- Owned updates use the existing durable stop lifecycle and retain target
-  trailing. Ambiguous/busy owned stops are not duplicated; acknowledgements
-  require subsequent confirmation. Newly created standalone stops are not
+- Manual Flattrade SL-LMT always submits a fresh standalone order, without
+  checking existing orders, owned-stop uncertainty or contract CSV availability.
+  The broker handles existing-order and contract concerns. Captured lot size
+  permits ten-lot chunking and is stripped from the broker payload; without a
+  hint, the entire quantity is submitted. Positive ordered prices, basic
+  payload identity, session/account and trading gates remain.
+- This manual path does not modify existing owned stops or their target
+  lifecycle, even when they are unconfirmed. Standalone stops are not
   automatically enrolled in server target trailing and do not relax entry
   protection requirements. Check remaining orders to avoid over-closing or
   reversing a position; do not retry uncertain or partially submitted totals.
   Changing the dropdown broker/instrument/product requires reopening.
 - Lot-wise grouping is enabled by default. Expansion/collapse only changes the
-  view; it must not change protection or broker orders. Hide closed groups
-  after one minute.
+  view; it must not change protection or broker orders. Trade fills are
+  processed chronologically with FIFO closes, separate re-entries and reversal
+  remainders. Closed historical groups remain visible and faded; closed
+  ledger-only groups expire after one minute. Missing/inconsistent history uses
+  a coherent ledger or an explicit parent/carry-forward quantity/price row.
+  Display history never invents server ownership or protective-order IDs.
 - Broker cancellation is reflected in the UI after reconciliation. Do not
   release ownership or place a replacement until cancellation is confirmed.
   A confirmed cancellation permits that group to be re-armed without
@@ -85,7 +89,10 @@ These are requirements, not claims of live-broker certification. See
   They do not reserve protective ownership; external fills and concurrent
   requests from other clients can race the snapshot. Do not retry uncertain
   requests without checking broker orders.
-- Individual group Exit Lot controls retain the coordinated SL-LMT path.
+- Owned group Exit Lot controls retain the coordinated SL-LMT path.
+  Unowned display/carry groups instead submit fresh opposite-side exits for
+  their remaining quantity and actual position identity; synthetic lot IDs
+  must never be sent to managed protection/exit endpoints.
   For a partial coordinated group exit, first reduce and confirm the protective
   quantity, then submit a limit only for the released quantity.
 - Broker acknowledgement is not proof of a fill. Reconcile pending,
@@ -116,11 +123,19 @@ These are requirements, not claims of live-broker certification. See
 
 ## Market data and display
 
-- All notification messages, including broker/action messages and new
-  session/feed/protection notices, appear below spot and above Buy Both.
-  Each distinct message is visible for ten seconds independently; identical
-  messages are deduplicated and refresh their lifetime when newly notified.
-  Unchanged persistent notices do not restart the timer on every poll.
+- All action notifications and new actionable notices appear one at a time
+  above Total Capital. A lone message lasts ten seconds; queued batches use
+  two seconds per message, including the last. The bell retains newest-first
+  history until dismissal/Clear, independently of transient expiry.
+  Identical messages are deduplicated; unchanged polling neither restarts
+  timers nor re-adds dismissed notices.
+- Suppress static server-managed trading boilerplate and textual stream status.
+  Trade/broker icon colors convey ready (green), connecting/unknown/stale
+  (yellow), and disconnected/failed (red) states.
+- Join SL/T/TT without internal gaps or `pt` suffixes, use 16px outer control
+  spacing/padding and top/bottom gaps, and remove the today's-expiry label.
+  Total Buy/Sell values belong in the upper summary; Gross P&L and Total
+  Charges belong below. One-click keys are configured in Settings.
 - ATM selection uses actual expiry contracts, independently clamps CE/PE
   offsets and clears selections belonging to another underlying. A pending
   ATM selection is completed when spot arrives; valid manual selections are

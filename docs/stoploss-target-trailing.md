@@ -24,14 +24,21 @@ from an accepted request.
 
 Contract lots filled from the same entry order are one displayed and protected
 group. The selected lot quantity is the default group size; orders split to
-respect the broker freeze limit form separate groups. Each active group has
+respect the broker freeze limit form separate groups. Each managed entry group has
 one owned SL-LMT sized to its remaining quantity. The table's parent symbol
 row shows group counts and aggregate position data, not editable SL or target
 prices. Group rows own the stop trigger, virtual target, and exit control.
 
 Lot-wise grouping is enabled by default. Expanding/collapsing the position does
-not place, cancel, or combine broker orders. Closed groups remain visible for
-up to one minute, then disappear. Stop and target adjustment controls move
+not place, cancel, or combine broker orders. The display reconstructs opening
+orders from chronological, deduplicated fills and allocates opposite fills
+FIFO. Buying three lots, selling three, then buying five and selling three
+leaves the first group closed and two lots in the second group. Covers and
+reversals follow the same allocation rule. Missing/inconsistent history falls
+back to a coherent ledger or an explicit parent/carry-forward quantity/price.
+Synthetic display IDs never imply server ownership. Closed historical rows
+remain visible and faded; ledger-only closed groups expire after one minute.
+Stop and target adjustment controls move
 prices by ₹1, not by the instrument's tick size.
 
 ## Editing and cancellation
@@ -57,19 +64,22 @@ size. BUY protection defaults to a SELL trigger at LTP minus SL points and a
 limit one rupee lower; SELL protection reverses both signs. Defaults are filled
 once, and unavailable LTP does not prevent entering explicit prices.
 
-Flattrade `/stopOrder` does not require verified entry history. It updates a
-matching unfilled trigger-pending stop when possible, otherwise creates a
-standalone SL-LMT, splitting totals above ten lots into distinct orders. Owned
-updates retain their lifecycle and target trailing; custom valid limit prices
-are persisted only through confirmed broker terms. Later trigger-only edits or
-target milestones restore the default one-rupee offset. Standalone orders do
+Flattrade `/stopOrder` submits a new standalone SL-LMT directly, without
+OrderBook/matching-stop checks, owned-stop gates or a contract CSV lookup.
+It never modifies an existing stop. A captured lot-size hint permits ten-lot
+chunking and is excluded from the broker payload; without it, the broker
+validates the full requested quantity. Basic valid prices/payload identity,
+account/session and trading gates remain. Standalone orders do
 not acquire managed target trailing or change mandatory entry protection.
 
-Ambiguous owned stops cannot be duplicated. Broker acknowledgements do not
+Manual submission is permitted even alongside ambiguous existing stops.
+Broker acknowledgements do not
 prove fills; verify partial/uncertain totals before retrying, and manage other
 pending orders to avoid over-closing or reversing the position.
-All action and newly added navigation notices are also shown below spot for
-ten seconds each, without newer messages hiding older unexpired messages.
+Action and new actionable navigation notices appear above Total Capital,
+one at a time: ten seconds for a lone message, two seconds each for a queued
+batch. Bell history is newest-first with separators, dismissal and Clear.
+Static trading/stream notices are replaced by green/yellow/red broker icons.
 
 ## Exits
 
@@ -79,7 +89,9 @@ a marketable LMT because its API rejects MKT. Cancel pending orders manually:
 they may fill later and reopen/reverse the position. The API checks current
 position side and quantity; it does not require confirmed protection.
 
-Individual group Exit Lot uses the existing confirmed SL-LMT. The API modifies
+Owned group Exit Lot uses the existing confirmed SL-LMT. Unowned history/carry
+groups submit fresh exits for their remaining quantity using parent identity,
+without sending synthetic IDs to managed endpoints. The API modifies
 it to a marketable limit for the exit. For partial coordinated exits, the protective
 quantity is reduced and confirmed before a separate limit order is used for
 only the released quantity. Ambiguous submissions block retries until broker

@@ -3,6 +3,38 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Queued notifications, direct manual stops and history groups: 2026-12-02 UI revision
+
+- Seven targeted frontend suites passed **59 tests**: exact lone/queued timing,
+  retained newest-first history, dismissal/Clear, unchanged polling, connection
+  colors, summary placement, faded closed rows, direct stop snapshots and
+  captured lot sizes, chronological/FIFO closes, flat/re-entry, short reversals,
+  carry fallback, product-separated allocations, compatible ownership IDs and
+  fresh unowned-group exits.
+- Targeted API manual-stop/fresh-exit regression selection passed **10 tests**;
+  full broker-stop and trading-gate suites passed **27 tests**. Manual stops
+  never read OrderBook or require a contract CSV, leave existing owned/pending
+  stops unchanged, split captured larger quantities, and expose rejection,
+  partial acknowledged quantities/IDs and uncertain responses without retrying.
+- The full trailing-protection run retains the same two documented fixture
+  failures (expected HTTP 200, received 409); the revised manual-stop cases pass.
+- Both typechecks and the frontend production build pass. Scoped changed
+  notification/table/lot/order code passes ESLint; pre-existing unused imports/
+  declarations and Bootstrap event-modifier findings remain elsewhere.
+- A local browser fixture uses actual Vue components with mocked HTTP/sockets.
+  At **1440, 1200, 992, 768 and 375px**, outer gaps/padding measure **16px**,
+  SL/T/TT boundaries measure **0px**, and there is no document overflow.
+  Closed-row opacity is **0.45**. The corrected history example shows a closed
+  three-lot group and a separate five-lot group with two lots remaining.
+  The single transient row sits above Total Capital, advances after two
+  seconds, disappears after the batch and retains newest-first bell history
+  with **1px** separators.
+  Settings hotkeys persisted when toggled; Clear emptied history and queue.
+  The temporary fixture was removed and its helper server stopped afterward.
+
+No live orders, deployment or broker fill/feed certification. Earlier records
+below describe superseded matching-stop and independent below-spot timing.
+
 ## All notifications below spot: 2026-12-02 follow-up
 
 The notification suite passed **5 tests** covering action and navigation notice

@@ -63,17 +63,15 @@ broker/instrument/product context changes. Position actions capture their
 actual position rather than the main selected option.
 
 `submitStopLossOrder` sends this snapshot to Flattrade `/stopOrder`, independently
-of verified lot history. This dedicated route shares trading/session/contract
-validation, then checks a fresh OrderBook and updates a matching unfilled
-trigger-pending SL-LMT or creates a tagged standalone stop. Larger totals are
-split into ten-lot chunks; each matching broker ID is consumed once. Managed
-service locks serialize this route by symbol within the API process. Owned
-updates use `brokerStops.edit`, preserving pending intent, confirmation and
-target state. Optional custom limits persist in the existing JSON ownership
-record, without a schema migration; subsequent trigger-only edits restore the
-default offset. New standalone stops do not become managed target-trailing
-groups. Uncertainty/partial submission is explicit and never automatically
-retried. Other clients/processes and external fills can race broker snapshots.
+of verified lot history. The dedicated route retains trading/session/account
+and basic payload/price checks, but directly submits a new tagged PlaceOrder.
+It does not read OrderBook, resolve a contract CSV, inspect existing owned
+stops, acquire their lifecycle lock, or modify an existing order. An optional
+captured lot-size hint splits larger totals into ten-lot chunks and is never
+forwarded to the broker; without it, the broker validates the requested
+quantity. Existing stops and target state are unchanged. Standalone stops do
+not become managed target-trailing groups. Uncertainty and partially submitted
+totals are explicit and never automatically retried.
 Legacy Shoonya submissions retain explicit SL-LMT fields without LTP repricing.
 
 `useTradeConfiguration` selects real expiry contracts independently per option
@@ -197,14 +195,27 @@ fills, reconstructs the verified opening price, and creates one broker SL-LMT
 per entry-order group. Contract lots from one submitted order share a group;
 separate freeze-split orders remain separate groups.
 
+Display groups are reconstructed from deduplicated trade fills in chronological
+order. Opposite fills close groups FIFO; flat/re-entry and long/short reversals
+create only the new opening allocation. Each opening order retains its own
+quantity, weighted entry/exit prices and remaining quantity. Closed historical
+groups remain visible and faded. If history is missing or does not reconcile
+to the parent quantity, a coherent persisted ledger is retained when available;
+otherwise an explicit parent/carry-forward allocation uses broker quantity and
+prices, rather than inventing exits. A display group acquires server ownership
+only through compatible genuine ledger IDs, never synthetic history IDs.
+
 Lot-wise is the default table grouping. Parent symbol rows contain aggregate
 position/status only; group rows own the editable stop trigger and virtual
 target. The stop editor requests a modification of the existing SL-LMT; the
 target editor updates persisted server state. Requests are displayed as
 confirmed only after broker reconciliation. UI step controls use ₹1 changes,
-not the instrument tick. Closed groups remain visible for one minute.
+not the instrument tick. Closed ledger-only groups remain visible for one minute.
 
-The app's group edit and exit actions call the lot-protection API. Protected
+Owned group edit and exit actions call the lot-protection API. Unowned display
+groups do not expose server protection editors; their Exit Lot submits a fresh
+opposite-side order for the displayed remaining quantity using the broker
+position's actual identity. Protected
 exits modify the group's existing SL-LMT to a marketable limit. A partial exit
 reduces the stop quantity and waits for confirmation before submitting a
 separate limit for only the released quantity. No browser-side virtual trigger,
@@ -317,16 +328,22 @@ triggering and fills are reconciled from Flattrade order/position/trade books.
 An order acknowledgement is retained as pending rather than treated as a fill;
 unresolved requests remain blocked from retry until broker state is known.
 
-Managed exits modify the owned SL-LMT instead of submitting a parallel
+Owned group exits modify the owned SL-LMT instead of submitting a parallel
 market-close order. Monitoring, network and broker outages or an unfilled
 triggered limit can leave a position open.
 
-All action messages and newly added navigation notices appear below symbol
-spot and above Buy Both. The shared store retains each distinct message for
-ten seconds independently, so newer messages do not hide older unexpired ones.
-Repeated messages refresh their lifetime without duplication. Unchanged
-persistent notices from periodic refreshes do not extend their spot display;
-the navigation dropdown continues to show current persistent notices.
+Action messages and newly added actionable navigation notices share one
+FIFO transient row above Total Capital. A lone message lasts ten seconds;
+a queued batch lasts two seconds per message, including its final message.
+The bell opens retained newest-first history with separators, per-message
+dismissal and Clear; dismissal/Clear also remove queued entries. Repeated
+messages are deduplicated, and unchanged polling does not extend visibility or
+repopulate dismissed history. Static trading boilerplate and stream-status text
+are suppressed; trade/broker icons show green for authenticated fresh data,
+yellow for connecting/unknown/stale data and red for disconnection or failure.
+SL/T/TT inputs share touching columns without point suffixes. Other controls
+use 16px gaps/padding, with vertical spacing. Buy/Sell values sit in the upper
+summary; Gross P&L/Total Charges sit below. One-click keys are saved in Settings.
 
 ## Security and recovery boundaries
 
