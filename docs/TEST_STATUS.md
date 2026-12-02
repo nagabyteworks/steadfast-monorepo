@@ -3,6 +3,34 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Rejection and emergency-exit follow-up: 2026-12-02
+
+The API now distinguishes an explicitly worded HTTP 4xx `Not_Ok` broker
+rejection from an uncertain transport or server failure. Focused mocked
+tests cover the Axios response, safe broker-message allowlisting, ambiguous
+responses, and absence of an automatic reconciliation retry. A manual emergency
+exit now uses retained definite-rejection evidence and a durable order intent;
+existing uncertain records are not repaired by this change.
+
+| Validation | Observed result |
+| --- | --- |
+| Diagnostics, broker-stop and lot-route tests | 32 passed |
+| Focused rejected-order and emergency-exit tests | 7 passed |
+| API and Vue typechecks | Passed |
+| Full API suite with Node source coverage | 105 of 107 passed; two existing trading-day fixture failures described below. Coverage: 83.45% lines, 72.14% branches, 85.06% functions; Node did not report statements. |
+| Full Vue unit suite with source coverage | 80 passed in 19 files; 35.16% statements, 67.34% branches, 56.52% functions, 35.16% lines. |
+| Vue production build | Passed; existing large-chunk warning. |
+| WebSocket suites before this follow-up, config separately | 12 config tests and 67 other tests passed; combined Python statement/branch coverage 79%. Python was unchanged. |
+
+These are package-wide coverage results, not the requested 90% in every
+category. No live broker requests, orders or deployment were performed.
+Mocked emergency tests cover long/short pricing, invalid quotes, concurrent
+clicks, durable uncertainty after restart, contradictory order terms,
+unattributed fills, partial/full fill reconciliation, and a manual retry for
+the remaining quantity after confirmed partial cancellation. They do not prove
+broker depth freshness, external-order race safety or the unimplemented
+three-attempt repricing policy.
+
 ## API diagnostics: 2026-12-02
 
 | Validation | Observed result |

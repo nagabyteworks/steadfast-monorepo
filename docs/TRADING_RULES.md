@@ -49,7 +49,7 @@ These are requirements, not claims of live-broker certification. See
 
 ## Exits and recovery
 
-- Individual exits, partial group exits, symbol exits, and Close All must
+- Normally, individual exits, partial group exits, symbol exits, and Close All
   coordinate through the owned SL-LMT; never submit a duplicate market exit.
   Close All converts each confirmed stop to a marketable limit. For a partial
   group exit, first reduce and confirm the protective quantity, then submit a
@@ -60,6 +60,17 @@ These are requirements, not claims of live-broker certification. See
 - If protection or broker state cannot be confirmed, surface an actionable
   status and block a duplicate exit or stop placement. Do not report the
   position closed until fills are reconciled.
+- A manual emergency group exit can place a separate LMT after a definite,
+  unfilled protection-placement rejection recorded for the same lifecycle and
+  group. It is blocked by other owned stops, outstanding or unknown orders,
+  unattributed exits, unverified lots or unusable broker depth and price bands.
+  The order owns the symbol until reconciled and is not automatically retried.
+  An order missing from a snapshot does not prove an uncertain submission
+  cannot arrive later; do not bypass that block.
+- The emergency path currently sends only one order, without the required
+  three-attempt cancellation/replacement policy. External broker activity can
+  race its snapshots, and the quote response timestamp does not certify depth
+  freshness.
 - The position table may omit a separate SL-LMT status column, but this does
   not change the owned broker stop or managed exit path. Trades shows executed
   trades and order records; Pending Orders shows only active, nonterminal

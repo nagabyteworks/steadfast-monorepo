@@ -23,6 +23,27 @@ TypeScript imports use `.js` specifiers for the emitted/runtime module paths;
 source and tests use `import`/`export`, and the API test/typecheck scripts run
 through `tsx` and `tsc`.
 
+Protective-order submission inspects Axios HTTP error responses as well as
+successful HTTP responses. Among HTTP error responses, only an explicitly
+worded broker rejection in a 4xx response is treated as definite; server
+errors, malformed responses and contradictory acknowledgements retain
+uncertain ownership.
+Diagnostics and surfaced errors preserve a broker message only when it
+consists entirely of allowlisted non-sensitive vocabulary and punctuation;
+other messages are withheld and categorized instead. Existing uncertain
+intents are not automatically cleared or resubmitted.
+
+An unfilled, definite protective placement rejection is retained separately
+from active ownership. A manual emergency exit is eligible only for that same
+account, instrument, opening lifecycle and lot group, after position, order,
+trade and lot checks. The exit claims the symbol in the same SQLite ownership
+table before sending a tagged LMT; a missing or ambiguous acknowledgement
+retains the claim across restart. Reconciliation matches broker identity and
+order terms before applying fills. A contradictory snapshot remains unresolved.
+This path currently sends one limit order, not the requested bounded repricing
+sequence. Broker quote response time does not certify the underlying depth's
+age, and external orders can race the preflight.
+
 ## Frontend source layout
 
 The Vue app's source, composables, router, Vite configuration and unit tests use
