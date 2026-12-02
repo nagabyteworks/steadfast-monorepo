@@ -56,12 +56,23 @@ TypeScript. Vue single-file component scripts use `lang="ts"`; `vue-tsc
 Domain contracts shared across frontend state and components live in
 `steadfast-app/src/types/`.
 
+`useStopLossOrder.ts` owns the four dropdowns' protective-order dialog state.
+It snapshots the selected option LTP and SL distance on opening, validates
+editable trigger/limit prices, and prevents overlapping submissions or changes
+to broker/instrument/product/quantity while the dialog is open. For managed
+Flattrade it discovers groups through `/lots/sync` and uses the existing
+`PATCH /lots/:lotId/protection` path to create, edit or re-arm one group's
+owned stop while preserving server targets. No new managed PlaceOrder bypass
+is added. Legacy non-managed profiles send explicit `SL-LMT`, `prc` and
+`trgprc` fields through the existing broker submission path without LTP repricing.
+
 ## Components and trust boundaries
 
 - [Vue app](../steadfast-app/src/) displays entry-order protection groups,
   submits mandatory entry protection values, and sends group-level edits and
-  exit requests to the API. It does not evaluate price triggers or submit a
-  second managed market exit.
+  exit requests to the API. It does not evaluate price triggers. Parent
+  position exits and Close All submit fresh market-like exits; group Exit Lot
+  retains the coordinated broker-stop exit path.
 - [Express API](../steadfast-api/src/app.ts) configures broker, order and risk
   routes; [server.ts](../steadfast-api/src/server.ts) initializes persistent
   stores and starts the listener and reconciliation scheduler. The production
@@ -259,8 +270,18 @@ as a tooltip and accessible label; it does not treat those values as broker
 confirmation. Target edits update persisted server state. Parent rows have
 aggregate status only.
 
-Managed full and Close All exits convert each existing confirmed SL-LMT to a
-marketable limit. Partial exits first reduce the stop quantity and wait for
+Close All/Close Selected and parent position Exit use `/flattrade/exitOrder`
+to submit fresh opposite-side marketable LMT orders without cancelling or
+modifying existing protection. The route shares account/session, trading,
+contract and quantity gates with entry submission, but does not require entry
+target settings or stop ownership. It reads the broker position book, verifies
+side/product/exchange and quantity, and derives a 2%-buffered limit from that
+snapshot's LTP using the existing price helper. The browser blocks overlapping
+clicks for the same symbol; there is no durable cross-client exit claim.
+Remaining orders require manual cancellation and can reopen/reverse a position.
+Reconciliation still runs after submission; existing orphan-stop cleanup is
+unchanged. Group Exit Lot retains the coordinated stop-modification path.
+Partial coordinated exits first reduce the stop quantity and wait for
 broker confirmation before placing a limit for the released quantity.
 Uncertain submissions are not retried; a broker acknowledgement is not a fill.
 Broker position/order/trade reconciliation updates remaining quantities and

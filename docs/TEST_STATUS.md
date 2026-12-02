@@ -3,6 +3,41 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Fresh Close All / position Exit: 2026-12-02
+
+The focused frontend order, stop-loss, lot and position-table suites passed
+40 tests. Cases verify fresh exit submission with/without existing stops,
+unchanged pending-order submission paths, preserved multi-lot group quantity,
+duplicate-click blocking and uncertain-response messages.
+The full API trading-gate suite passed nine tests. Targeted mocked API tests
+also passed for long/short fresh exits, unchanged existing stops, missing
+protection, current side/quantity validation and unavailable prices; existing
+coordinated creation/re-arm regression checks passed.
+Both typechecks, changed-composable ESLint and the Vue production build
+passed. The existing build chunk warning remains. No live orders, deployment
+or fill verification occurred. Fresh exits intentionally do not coordinate
+protective ownership; manual cancellation and cross-client/snapshot races
+remain risks.
+
+## Manual stop-loss dropdown: 2026-12-02
+
+The focused frontend stop-loss, order-management and lot suites passed 29
+tests. They cover long/short defaults, PUT LTP selection, preserved edits,
+explicit group selection, opposite-side legacy payloads, price validation,
+changed context and duplicate-click/error handling. Vue typecheck and the
+production build passed; the existing large-chunk warning remains.
+
+The unchanged API lot-route and trailing-protection suites passed 27 of 29
+tests. The same two previously documented fixture failures remain:
+`broker stops and lot-wise protection cannot be disabled` and
+`server target trailing is mandatory but its trail distance remains editable`
+expect HTTP 200 but receive 409. Grouped stop creation, group trigger editing
+and re-arming after confirmed external cancellation passed.
+Those three API paths also passed a separate targeted run. Changed frontend
+composables/tests pass ESLint; the trade view retains seven pre-existing
+lint errors (Bootstrap event modifiers and unused imports).
+All broker calls were mocked. No live orders or deployment were performed.
+
 ## Missing protected entry groups: 2026-12-02
 
 The lot-route and ledger suites passed 17 tests, and five focused protection

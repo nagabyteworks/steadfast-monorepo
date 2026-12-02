@@ -39,6 +39,17 @@ These are requirements, not claims of live-broker certification. See
   edit updates the corresponding server state.
 - The sell SL-LMT limit is ₹1 below its trigger; the buy limit is ₹1 above.
   UI price adjustments change the value by ₹1, not by an instrument tick.
+- The Buy CE/PE dropdown's stop-loss action protects a BUY with a SELL
+  SL-LMT: trigger = option LTP minus predefined SL points, limit = trigger
+  minus ₹1. Sell CE/PE protects a SELL with a BUY SL-LMT using plus SL points
+  and plus ₹1. Prices are filled once when opening, not overwritten by later
+  ticks; users can edit both inputs. Managed limits must retain the ₹1 offset.
+- Managed dropdown protection requires a verified open entry-order group
+  matching the selected side, instrument, product and quantity. Select a
+  group when more than one matches. Existing protection is updated/re-armed;
+  missing protection is created only when the existing server checks permit.
+  Unverified, exiting or uncertain groups remain blocked, and target trailing
+  is preserved. Changing trade context requires reopening the dialog.
 - Lot-wise grouping is enabled by default. Expansion/collapse only changes the
   view; it must not change protection or broker orders. Hide closed groups
   after one minute.
@@ -49,11 +60,20 @@ These are requirements, not claims of live-broker certification. See
 
 ## Exits and recovery
 
-- Normally, individual exits, partial group exits, symbol exits, and Close All
-  coordinate through the owned SL-LMT; never submit a duplicate market exit.
-  Close All converts each confirmed stop to a marketable limit. For a partial
-  group exit, first reduce and confirm the protective quantity, then submit a
-  limit only for the released quantity.
+- Close All, Close Selected and the parent position Exit button submit fresh
+  opposite-side market-like orders, without cancelling/modifying pending
+  protection. Flattrade uses a 2%-buffered marketable LMT because API MKT is
+  rejected; Shoonya retains MKT. Cancel remaining orders manually: they can
+  fill after the exit and reopen/reverse a position. A marketable LMT can
+  remain unfilled and does not guarantee execution.
+- Managed fresh exits verify current broker position side and remaining
+  quantity. They need no confirmed stop or reconstructable opening history.
+  They do not reserve protective ownership; external fills and concurrent
+  requests from other clients can race the snapshot. Do not retry uncertain
+  requests without checking broker orders.
+- Individual group Exit Lot controls retain the coordinated SL-LMT path.
+  For a partial coordinated group exit, first reduce and confirm the protective
+  quantity, then submit a limit only for the released quantity.
 - Broker acknowledgement is not proof of a fill. Reconcile pending,
   partially-filled, filled, cancelled, rejected, and uncertain orders against
   broker evidence. Never blindly retry an ambiguous submission.

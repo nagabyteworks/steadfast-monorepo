@@ -50,9 +50,14 @@ confirmed SL-LMT.
 
 ## Exits
 
-Managed manual exits, individual group exits, and Close All use the existing
-confirmed SL-LMT. The API modifies it to a marketable limit for the exit; it
-does not submit a second market exit. For partial group exits, the protective
+Close All/Selected and the parent position Exit button submit a fresh
+market-like order, without cancelling/modifying pending orders. Flattrade uses
+a marketable LMT because its API rejects MKT. Cancel pending orders manually:
+they may fill later and reopen/reverse the position. The API checks current
+position side and quantity; it does not require confirmed protection.
+
+Individual group Exit Lot uses the existing confirmed SL-LMT. The API modifies
+it to a marketable limit for the exit. For partial coordinated exits, the protective
 quantity is reduced and confirmed before a separate limit order is used for
 only the released quantity. Ambiguous submissions block retries until broker
 state is reconciled. Acknowledgement is not confirmation of execution.
