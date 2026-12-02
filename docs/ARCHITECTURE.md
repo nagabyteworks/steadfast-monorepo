@@ -91,14 +91,22 @@ Sell Both controls submit the selected CE then PE using the existing order
 handlers. For LMT orders, each leg has its own sequential price dialog; canceling
 the second dialog leaves the first submitted order unchanged.
 
-The P&L summary shows gross P&L, estimated tax (STT, stamp duty and GST), other
-exchange/regulatory charges, brokerage, total charges and net P&L. Net P&L is
-gross P&L less the displayed charge total; gross is the position-book realized
-P&L plus app-calculated unrealized P&L. Charges are estimates from turnover and
+The P&L summary shows total capital, net quantity, gross P&L, estimated tax
+(STT, stamp duty and GST), other exchange/regulatory fees and total charges in
+one desktop row. Daily net P&L remains beside total sell value; the summary
+does not repeat brokerage or net P&L. Gross is position-book realized P&L plus
+app-calculated unrealized P&L. Charges are estimates from turnover and
 trade-book fills, not broker-reported contract-note charges. Rates are based on
 the [Flattrade charges](https://flattrade.in/charges/) and
 [Shoonya pricing](https://shoonya.com/pricing) pages and may change; verify the
 broker contract note for final charges.
+
+The positions table omits a separate SL-LMT status column; this is a display
+change only and does not change broker-stop ownership or managed exit behavior.
+Trades combines order and executed-trade records, while Pending Orders shows
+only active, nonterminal broker order states (including OPEN, PENDING, partial
+fills, and trigger-pending stops). Both order views use the same broker
+order/trade refresh.
 
 ## Rule creation and persistence flow
 

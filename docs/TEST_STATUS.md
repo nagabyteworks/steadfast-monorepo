@@ -3,6 +3,23 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Trading UI refinement: 2026-12-02
+
+| Validation | Observed result |
+| --- | --- |
+| Focused position, orders/trades, and P&L component tests | 6 passed across 3 files |
+| Full Vue unit suite (`TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run`) | 78 passed across 19 files |
+| Vue typecheck (`npm run typecheck --prefix steadfast-app`) | Passed |
+| Vue production build (`TRADING_ENABLED=false npm run build --prefix steadfast-app`) | Passed; existing large-chunk warning |
+
+Focused regressions verify that the position table omits the SL-LMT status
+column, the pending-only view filters active orders on desktop and mobile
+without showing trades, and the P&L summary omits duplicate brokerage and
+net-P&L labels while laying out six metrics in one desktop row. Filtering
+includes active partial-fill and trigger-pending broker order states. The build
+and typecheck cover the new order tab and compact SL/T/TT entry inputs.
+No live broker requests, orders, or deployment were performed.
+
 ## Mandatory server trailing and entry-order groups: 2026-12-01 follow-up
 
 This section supersedes earlier snapshots below that describe independent

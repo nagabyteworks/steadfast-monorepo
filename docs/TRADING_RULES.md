@@ -60,6 +60,10 @@ These are requirements, not claims of live-broker certification. See
 - If protection or broker state cannot be confirmed, surface an actionable
   status and block a duplicate exit or stop placement. Do not report the
   position closed until fills are reconciled.
+- The position table may omit a separate SL-LMT status column, but this does
+  not change the owned broker stop or managed exit path. Trades shows executed
+  trades and order records; Pending Orders shows only active, nonterminal
+  broker orders, including open, partially filled, and trigger-pending orders.
 - A broker SL-LMT can trigger without filling. Server/feed outage stops target
   advancement; the last accepted broker stop remains subject to broker DAY
   order semantics. Users must verify unresolved orders with Flattrade.
