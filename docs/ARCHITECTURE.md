@@ -30,8 +30,12 @@ errors, malformed responses and contradictory acknowledgements retain
 uncertain ownership.
 Diagnostics and surfaced errors preserve a broker message only when it
 consists entirely of allowlisted non-sensitive vocabulary and punctuation;
-other messages are withheld and categorized instead. Existing uncertain
-intents are not automatically cleared or resubmitted.
+other messages are withheld and categorized instead. Diagnostics also record
+allowlisted broker field names mentioned in an error, and failed JSON API
+responses include their `message` and `error` only when they pass the same
+allowlist. These fields can be null even when the response contained text;
+request bodies, credentials and arbitrary response text are not logged.
+Existing uncertain intents are not automatically cleared or resubmitted.
 
 An unfilled, definite protective placement rejection is retained separately
 from active ownership. A manual emergency exit is eligible only for that same
@@ -137,6 +141,14 @@ the [Flattrade charges](https://flattrade.in/charges/) and
 [Shoonya pricing](https://shoonya.com/pricing) pages and may change; verify the
 broker contract note for final charges.
 
+The position row uses position-book realized P&L and the same live unrealized
+calculation as the P&L summary, not the sum of visible lot groups. If live
+calculation inputs are unavailable, broker-provided unrealized MTM is used
+when present. Lot-group P&L is based on the ledger's entry and exit data and
+the broker price factor; missing lot prices are displayed as unavailable, not
+as a calculated zero. Lot-level attribution depends on ledger reconciliation
+and may differ from the broker's position-level accounting.
+
 The positions table omits a separate SL-LMT status column; this is a display
 change only and does not change broker-stop ownership or managed exit behavior.
 Trades combines order and executed-trade records, while Pending Orders shows
@@ -220,6 +232,17 @@ from one entry-order identity share one stop; separately submitted entry orders
 remain separate. Protection cannot be disabled, and only server monitoring is
 accepted. A cancelled stop retains ownership until broker terminal evidence
 allows the group to be re-armed.
+
+When an owned stop prevents ordinary lot synchronization, missing groups can
+be added without changing existing lots or orders only if a complete current-day
+position and execution history establishes their identities and quantities.
+This additive recovery requires no carry position, no exit or reversal within
+the current lifecycle, and existing open lots that match the verified entries.
+Recovered lots are marked unprotected; automatic protection requires the
+matching persisted entry settings and normal lifecycle checks. Ambiguous
+history remains unresolved. The positions table warns if recorded lot
+quantities differ from the broker position and displays `Check broker` for
+recovered groups without a stop or saved protection levels.
 
 The WebSocket monitor receives target milestones for armed, confirmed stops.
 At each crossed milestone it modifies the same SL-LMT trigger to the previous

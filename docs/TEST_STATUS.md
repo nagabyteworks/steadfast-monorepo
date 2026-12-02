@@ -3,6 +3,23 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Missing protected entry groups: 2026-12-02
+
+The lot-route and ledger suites passed 17 tests, and five focused protection
+tests passed, including additive recovery, preservation of an existing stop,
+blocking ambiguous allocations and rearming only with verified entry settings.
+The focused position-table and lot suites passed 16 tests. Both typechecks and
+the Vue production build passed; the build retains its large-chunk warning.
+All broker calls were mocked; no live position, stop or deployment was verified.
+
+## Position P&L display: 2026-12-02
+
+The focused position table, lot and P&L suites passed 24 tests; Vue
+typecheck and production build passed (the build retains its large-chunk
+warning). Tests cover position totals with hidden completed lots, lot
+reconciliation, missing lot prices and price factors. No live broker values
+or deployment were verified.
+
 ## Rejection and emergency-exit follow-up: 2026-12-02
 
 The API now distinguishes an explicitly worded HTTP 4xx `Not_Ok` broker
@@ -32,6 +49,12 @@ broker depth freshness, external-order race safety or the unimplemented
 three-attempt repricing policy.
 
 ## API diagnostics: 2026-12-02
+
+For the response-message and broker-field diagnostics update, the focused
+diagnostics and broker-stop suites passed 26 tests and API typecheck passed.
+Tests also check that the lifecycle error is logged while untrusted response
+text is withheld and returned unchanged to the client. No live broker request
+or deployment was performed for this update.
 
 | Validation | Observed result |
 | --- | --- |
