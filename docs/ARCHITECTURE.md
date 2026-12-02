@@ -82,6 +82,21 @@ position/order counts, discrepancies, repairs, unresolved symbols and last
 success; structured cycle logs include the cycle ID and broker-call results.
 The rules endpoint also carries the status used by the app's periodic refresh.
 
+The API writes structured `api_request` events for completed or aborted HTTP
+requests and `api_outbound` events for Axios calls. Request IDs correlate
+request-driven events; background work may have no request ID. Broker stop
+intent, request, response, transition and lifecycle-mismatch events carry a
+stop ID for correlation. Broker responses are categorized, not logged
+verbatim; URLs, request bodies, headers, account IDs and session tokens are
+not included in these new events. Response shape and acknowledgment outcomes,
+unmatched or invalid order observations, expected versus observed stop terms,
+and lifecycle identity comparisons help distinguish reconciliation failures.
+Identical consecutive observation issues are suppressed per stop; transactional
+stop transitions are logged only after commit. Logs contain trading details and can be
+high-volume during polling; protect and retain them accordingly. These
+diagnostics do not reveal every broker error or change uncertain-order recovery
+or authorize retries.
+
 ## UI refresh and paired entry
 
 The app refreshes account data every three seconds without reloading the page.
@@ -194,9 +209,10 @@ price when the server/feed is offline, and a triggered limit can remain
 unfilled.
 
 Group SL edits modify the owned SL-LMT and are shown as confirmed only after
-broker reconciliation. Target edits update persisted server state. The rules
-snapshot carries the saved target and confirmed broker-stop state so the UI
-does not optimistically display an unconfirmed stop price. Parent rows have
+broker reconciliation. The UI displays saved SL and target levels read-only
+while confirmation is unresolved, with the reconciliation warning available
+as a tooltip and accessible label; it does not treat those values as broker
+confirmation. Target edits update persisted server state. Parent rows have
 aggregate status only.
 
 Managed full and Close All exits convert each existing confirmed SL-LMT to a

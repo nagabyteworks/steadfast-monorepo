@@ -3,17 +3,34 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## API diagnostics: 2026-12-02
+
+| Validation | Observed result |
+| --- | --- |
+| Diagnostics and broker-stop tests | 21 passed |
+| Focused trailing-protection entry, rejection, missing-order and lifecycle tests | 4 passed |
+| API typecheck | Passed |
+
+Tests check request and broker-response credential exclusion, error
+classification, stop-state logging, and a reopened-position lifecycle
+mismatch, including missing and malformed observations and mismatched terms.
+The full trailing-protection test file also had two failures in
+default-rule tests: their fixture uses 2026-12-01 fills while the risk router
+uses the current trading day. No live broker requests or deployment were
+performed.
+
 ## Trading UI refinement: 2026-12-02
 
 | Validation | Observed result |
 | --- | --- |
-| Focused position, orders/trades, and P&L component tests | 6 passed across 3 files |
-| Full Vue unit suite (`TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run`) | 78 passed across 19 files |
+| Focused position, orders/trades, and P&L component tests | 7 passed across 3 files |
+| Full Vue unit suite (`TRADING_ENABLED=false npm run test:unit --prefix steadfast-app -- --run`) | 79 passed across 19 files |
 | Vue typecheck (`npm run typecheck --prefix steadfast-app`) | Passed |
 | Vue production build (`TRADING_ENABLED=false npm run build --prefix steadfast-app`) | Passed; existing large-chunk warning |
 
 Focused regressions verify that the position table omits the SL-LMT status
-column, the pending-only view filters active orders on desktop and mobile
+column, retains saved SL/target levels read-only when broker confirmation is
+unresolved, the pending-only view filters active orders on desktop and mobile
 without showing trades, and the P&L summary omits duplicate brokerage and
 net-P&L labels while laying out six metrics in one desktop row. Filtering
 includes active partial-fill and trigger-pending broker order states. The build
