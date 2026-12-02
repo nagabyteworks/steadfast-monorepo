@@ -48,6 +48,29 @@ confirmed; an uncertain or missing broker order retains ownership and blocks
 duplicate placement. Editing the group's protection then requests a new
 confirmed SL-LMT.
 
+## Manual SL-LMT dialog
+
+The CE/PE buy/sell dropdowns and the position table's SL-LMT plus actions share
+an editable lot/trigger/limit dialog. Dropdown lots start from the main form;
+position/group actions start from their actual open quantity and contract lot
+size. BUY protection defaults to a SELL trigger at LTP minus SL points and a
+limit one rupee lower; SELL protection reverses both signs. Defaults are filled
+once, and unavailable LTP does not prevent entering explicit prices.
+
+Flattrade `/stopOrder` does not require verified entry history. It updates a
+matching unfilled trigger-pending stop when possible, otherwise creates a
+standalone SL-LMT, splitting totals above ten lots into distinct orders. Owned
+updates retain their lifecycle and target trailing; custom valid limit prices
+are persisted only through confirmed broker terms. Later trigger-only edits or
+target milestones restore the default one-rupee offset. Standalone orders do
+not acquire managed target trailing or change mandatory entry protection.
+
+Ambiguous owned stops cannot be duplicated. Broker acknowledgements do not
+prove fills; verify partial/uncertain totals before retrying, and manage other
+pending orders to avoid over-closing or reversing the position.
+All action and newly added navigation notices are also shown below spot for
+ten seconds each, without newer messages hiding older unexpired messages.
+
 ## Exits
 
 Close All/Selected and the parent position Exit button submit a fresh

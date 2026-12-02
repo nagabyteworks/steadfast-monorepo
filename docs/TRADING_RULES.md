@@ -37,19 +37,33 @@ These are requirements, not claims of live-broker certification. See
   parent row reports aggregate status only; SL and target values are edited on
   group rows. A group trigger edit updates its existing SL-LMT, and a target
   edit updates the corresponding server state.
-- The sell SL-LMT limit is ₹1 below its trigger; the buy limit is ₹1 above.
+- Automatically managed sell SL-LMT limits are ₹1 below their triggers; buy
+  limits are ₹1 above. A manual stop-dialog update may use a different valid,
+  tick-aligned limit. It is persisted/confirmed with the owned stop; the next
+  trigger-only edit or target milestone restores the normal ₹1 offset.
   UI price adjustments change the value by ₹1, not by an instrument tick.
 - The Buy CE/PE dropdown's stop-loss action protects a BUY with a SELL
   SL-LMT: trigger = option LTP minus predefined SL points, limit = trigger
   minus ₹1. Sell CE/PE protects a SELL with a BUY SL-LMT using plus SL points
   and plus ₹1. Prices are filled once when opening, not overwritten by later
-  ticks; users can edit both inputs. Managed limits must retain the ₹1 offset.
-- Managed dropdown protection requires a verified open entry-order group
-  matching the selected side, instrument, product and quantity. Select a
-  group when more than one matches. Existing protection is updated/re-armed;
-  missing protection is created only when the existing server checks permit.
-  Unverified, exiting or uncertain groups remain blocked, and target trailing
-  is preserved. Changing trade context requires reopening the dialog.
+  ticks; users can edit both prices and the lot count. Unavailable default
+  prices do not prevent entering explicit prices manually.
+- Manual SL-LMT placement requires no verified entry group or target history.
+  Dropdown lots start at the main Lot / Quantity value. Position/group plus
+  actions use the actual symbol, exchange, product, lot size, side and remaining
+  quantity, independently of the main selection.
+- Flattrade checks a fresh order book and updates an unfilled trigger-pending
+  SL-LMT matching symbol/exchange/product/side/quantity; otherwise it creates a
+  standalone stop. Larger totals are split into ten-lot orders, consuming each
+  existing matching ID at most once. Contract lots, positive ordered prices,
+  session and trading gates remain mandatory.
+- Owned updates use the existing durable stop lifecycle and retain target
+  trailing. Ambiguous/busy owned stops are not duplicated; acknowledgements
+  require subsequent confirmation. Newly created standalone stops are not
+  automatically enrolled in server target trailing and do not relax entry
+  protection requirements. Check remaining orders to avoid over-closing or
+  reversing a position; do not retry uncertain or partially submitted totals.
+  Changing the dropdown broker/instrument/product requires reopening.
 - Lot-wise grouping is enabled by default. Expansion/collapse only changes the
   view; it must not change protection or broker orders. Hide closed groups
   after one minute.
@@ -91,10 +105,27 @@ These are requirements, not claims of live-broker certification. See
   three-attempt cancellation/replacement policy. External broker activity can
   race its snapshots, and the quote response timestamp does not certify depth
   freshness.
-- The position table may omit a separate SL-LMT status column, but this does
-  not change the owned broker stop or managed exit path. Trades shows executed
+- The SL-LMT column between Side and SL is a manual-order action column, not
+  confirmation of protection. It has a plus action for open positions/groups,
+  including positions without verified groups. Trades shows executed
   trades and order records; Pending Orders shows only active, nonterminal
   broker orders, including open, partially filled, and trigger-pending orders.
 - A broker SL-LMT can trigger without filling. Server/feed outage stops target
   advancement; the last accepted broker stop remains subject to broker DAY
   order semantics. Users must verify unresolved orders with Flattrade.
+
+## Market data and display
+
+- All notification messages, including broker/action messages and new
+  session/feed/protection notices, appear below spot and above Buy Both.
+  Each distinct message is visible for ten seconds independently; identical
+  messages are deduplicated and refresh their lifetime when newly notified.
+  Unchanged persistent notices do not restart the timer on every poll.
+- ATM selection uses actual expiry contracts, independently clamps CE/PE
+  offsets and clears selections belonging to another underlying. A pending
+  ATM selection is completed when spot arrives; valid manual selections are
+  preserved and refreshed contract metadata replaces stale metadata.
+- The Flattrade relay replays exchange/token-keyed quotes to late subscribers.
+  A missing cache can be initialized from broker REST quotes, with `quoteAt: 0`.
+  These prices are display/default values, not proof of live freshness. Cached
+  live snapshots keep their original timestamps.

@@ -56,15 +56,36 @@ TypeScript. Vue single-file component scripts use `lang="ts"`; `vue-tsc
 Domain contracts shared across frontend state and components live in
 `steadfast-app/src/types/`.
 
-`useStopLossOrder.ts` owns the four dropdowns' protective-order dialog state.
-It snapshots the selected option LTP and SL distance on opening, validates
-editable trigger/limit prices, and prevents overlapping submissions or changes
-to broker/instrument/product/quantity while the dialog is open. For managed
-Flattrade it discovers groups through `/lots/sync` and uses the existing
-`PATCH /lots/:lotId/protection` path to create, edit or re-arm one group's
-owned stop while preserving server targets. No new managed PlaceOrder bypass
-is added. Legacy non-managed profiles send explicit `SL-LMT`, `prc` and
-`trgprc` fields through the existing broker submission path without LTP repricing.
+`useStopLossOrder.ts` owns the four dropdowns' and position/group actions'
+shared dialog. It captures contract identity and default prices once, exposes
+editable lots/trigger/limit, and prevents overlapping submissions or genuine
+broker/instrument/product context changes. Position actions capture their
+actual position rather than the main selected option.
+
+`submitStopLossOrder` sends this snapshot to Flattrade `/stopOrder`, independently
+of verified lot history. This dedicated route shares trading/session/contract
+validation, then checks a fresh OrderBook and updates a matching unfilled
+trigger-pending SL-LMT or creates a tagged standalone stop. Larger totals are
+split into ten-lot chunks; each matching broker ID is consumed once. Managed
+service locks serialize this route by symbol within the API process. Owned
+updates use `brokerStops.edit`, preserving pending intent, confirmation and
+target state. Optional custom limits persist in the existing JSON ownership
+record, without a schema migration; subsequent trigger-only edits restore the
+default offset. New standalone stops do not become managed target-trailing
+groups. Uncertainty/partial submission is explicit and never automatically
+retried. Other clients/processes and external fills can race broker snapshots.
+Legacy Shoonya submissions retain explicit SL-LMT fields without LTP repricing.
+
+`useTradeConfiguration` selects real expiry contracts independently per option
+side, defers forced ATM selection until spot arrives and refreshes retained
+contract metadata. Catalog requests share a same-broker in-flight fetch and
+preserve existing data on HTTP or malformed-response failures. WebSocket
+subscriptions use the canonical underlying exchange/token map. The Flattrade
+relay retains merged, timestamped quotes and replays them to late subscribers;
+REST seeds use timestamp zero and do not update live-health evidence. Frontend
+replay handling preserves producer timestamps, including position quote ages.
+All requested upstream subscriptions are established before REST seeding, and
+each REST seed wait is bounded to ten seconds so it cannot stall the live feed.
 
 ## Components and trust boundaries
 
@@ -300,8 +321,12 @@ Managed exits modify the owned SL-LMT instead of submitting a parallel
 market-close order. Monitoring, network and broker outages or an unfilled
 triggered limit can leave a position open.
 
-The latest action/recovery message appears below Close All/Cancel Orders for
-ten seconds. New messages replace it and restart the lifetime.
+All action messages and newly added navigation notices appear below symbol
+spot and above Buy Both. The shared store retains each distinct message for
+ten seconds independently, so newer messages do not hide older unexpired ones.
+Repeated messages refresh their lifetime without duplication. Unchanged
+persistent notices from periodic refreshes do not extend their spot display;
+the navigation dropdown continues to show current persistent notices.
 
 ## Security and recovery boundaries
 

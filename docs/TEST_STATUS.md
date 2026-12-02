@@ -3,6 +3,48 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## All notifications below spot: 2026-12-02 follow-up
+
+The notification suite passed **5 tests** covering action and navigation notice
+sources, independent exact ten-second expiry, overlapping messages,
+deduplication, unchanged polling and navigation timer replacement. Vue
+typecheck and production build passed; the existing large-chunk warning remains.
+Targeted lint retains the pre-existing unused `value` type parameter in
+`globalStore.ts`; notification tests introduce no lint errors.
+No live broker calls or orders were made.
+
+## Editable-lot SL-LMT, ATM and compact layout: 2026-12-02
+
+- Focused frontend order, stop-dialog, ATM, catalog, WebSocket, table and lot
+  suites: **54 passed**. Cases cover editable lots without a verified group,
+  actual position context, preserved prices, malformed acknowledgements,
+  independent/clamped ATM selection, refreshed metadata, single-flight catalog
+  fetching, retained data on failures and exchange-aware replay timestamps.
+- Targeted API manual-stop/fresh-exit tests: **9 passed**; full broker-stop and
+  trading-gate suites: **33 passed**. Coverage includes create/update without
+  a ledger, unmatched-quantity creation, distinct split-order IDs, custom owned
+  limits confirmed across restart, restored milestone offsets, confirmed empty
+  books, unavailable books and ambiguous owned/acknowledgement states.
+- Python Flattrade lifecycle suite: **30 passed**, including late-subscriber
+  cache replay, REST initialization without a live-tick timestamp and live
+  subscriptions established before potentially slow quote seeding. Pylance
+  syntax check passed; relay diagnostics contain only the existing unused
+  `message`/`attempt` hints.
+- Both typechecks and the Vue production build passed. Targeted changed
+  order/catalog/ATM/stream/table code passes ESLint. Existing TradeView,
+  useTradeView and WebSocket-test lint findings remain; the build retains its
+  large-chunk warning.
+- A local browser fixture mocked all broker HTTP calls and sockets. Actual
+  gaps measured **8px** at 1440, 1200, 768 and 375px with no horizontal overflow.
+  Message placement, column order, position-dialog defaults (three lots,
+  trigger 333.5, limit 332.5), editable quantity and mocked submission passed.
+  The fixture is removed after verification.
+
+No live orders, deployment or broker fill/production-feed certification.
+Supplied logs show successful symbol requests but do not include quote payloads
+proving a live-feed failure. Older test records below describe prior semantics;
+the exact-group manual-stop restriction has now been superseded.
+
 ## Fresh Close All / position Exit: 2026-12-02
 
 The focused frontend order, stop-loss, lot and position-table suites passed
