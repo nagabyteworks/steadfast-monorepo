@@ -6,6 +6,12 @@ approval. See [test status](TEST_STATUS.md) for the latest observed results.
 UI follow-up (2026-12-03): group virtual SL and independent exit target use
 numeric displays with one-point adjustment buttons. Unset levels show
 LTP-based suggestions explicitly marked inactive and are activated by a click.
+The positions table uses consistent column alignment and padding and aligns
+Exit buttons; call and put strike selectors offer adjacent-strike
+buttons as well as the existing dropdown and wheel selection.
+On mobile, position groups use separate SL and target rows and a distinct
+SL-LMT/exit action row; the panel grows with its content rather than nesting a
+fixed-height scroller. Daily values and position tabs use a compact layout.
 The separately persisted virtual SL can be adjusted and deleted without
 deleting the broker SL-LMT. Manual SL-LMT submission does not require target
 or target-trailing settings. Parent and group exit quantities count contract
@@ -15,11 +21,12 @@ Parent exits submit fresh orders and do not adjust or cancel pending stops.
 The broker selector now labels session connectivity, notifications use a
 five-second maximum toast and the bell closes on outside clicks, and position
 tabs have an active state. Net P&L already drives Total Capital percentage.
-Used is estimated as broker `marginused` plus open long-option quantity times
-entry average and price factor. Available is estimated as displayed Funds plus
-Used plus net P&L. These are not verified broker balances: margin may overlap
-premium, funds may already reflect trading cash flows, and settlement/charges
-can differ. Missing required inputs display N/A. Total Capital percentage
+Used shows broker `marginused` when available, otherwise estimated open
+long-option quantity times entry average and price factor; this fallback
+excludes short-position margin. Available is estimated as displayed Funds plus
+net P&L. These are not verified settlement balances: funds may already reflect
+trading cash flows, and settlement/charges can differ. Missing required inputs
+display N/A. Total Capital percentage
 retains its prior capital denominator so risk thresholds do not change.
 
 The current protection contract is mandatory server-side target trailing with
@@ -43,6 +50,8 @@ not been certified.
 
 Manual SL-LMT follow-up (2026-12-03): manual stops now share the working
 limit-order literal JSON request envelope and one-time symbol encoding.
+The compact manual stop dialog omits the description; sell-stop defaults use
+a ₹1 minimum trigger and a ₹0.5 lower limit. Buy-stop defaults are unchanged.
 HTTP 4xx `Not_Ok` rejections without order IDs surface broker messages with
 session-key redaction, including partial submission failures. Supplied logs
 prove broker rejection, not the exact invalid field; live acceptance after

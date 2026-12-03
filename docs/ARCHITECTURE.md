@@ -168,6 +168,17 @@ risk rules; an in-flight guard prevents overlapping refreshes. The Buy Both and
 Sell Both controls submit the selected CE then PE using the existing order
 handlers. For LMT orders, each leg has its own sequential price dialog; canceling
 the second dialog leaves the first submitted order unchanged.
+Call and put strike selectors step through their own sorted contract lists;
+each change uses the same market-data subscription path as dropdown selection.
+The positions table uses consistent column alignment and padding and aligns exit
+actions without changing their quantities or execution paths.
+Mobile position groups arrange risk levels and exit actions on separate rows,
+while the mobile tab panel expands into the page instead of scrolling internally.
+
+The broker panel shows reported margin used when present; otherwise it labels
+open long-option premium as an estimate, excluding short-position margin.
+Available is estimated from displayed Funds plus net P&L and is independent of
+Used. These values do not certify broker balances or settlement.
 
 The P&L summary shows total capital, net quantity, gross P&L, estimated tax
 (STT, stamp duty and GST), other exchange/regulatory fees and total charges in

@@ -3,6 +3,42 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Mobile positions layout: 2026-12-03
+
+- **21 focused tests** pass across positions and virtual levels, including
+  separate mobile SL-LMT and selected-lot exit actions. Frontend typecheck and
+  build pass with the existing chunk-size warning.
+- A local mock-only position-card fixture was checked at 320px and 390px:
+  no horizontal overflow was observed and the panel expanded with its content.
+  The full trade page and live broker behavior were not checked.
+
+## Strike controls and position layout: 2026-12-03
+
+- After the column-alignment adjustment, the positions-table suite passes
+  **15 tests**. The adjusted spacing has not been rechecked in a browser.
+- **26 focused tests** pass across strike selection, expiry selection, virtual
+  levels and the positions table. Frontend typecheck and production build pass
+  with the existing chunk-size warning.
+- A local mock-only browser fixture verified adjacent-strike selection and
+  disabled boundaries; desktop exit buttons shared the same right edge. No
+  broker connection or orders were used.
+
+## Funds estimates: 2026-12-03
+
+- The focused P&L and broker-display suites pass **16 tests**, covering
+  broker-reported and estimated Used, a zero broker margin, missing option
+  cost, and Available as Funds plus net P&L independently of Used. Frontend
+  typecheck and production build pass with the existing chunk-size warning.
+  No broker balances or live settlement were verified.
+
+## Compact manual SL-LMT dialog: 2026-12-03
+
+- The focused manual-stop and positions-table suites pass **22 tests**,
+  including sell-stop defaults at and below the ₹1 trigger floor.
+- Frontend typecheck and production build pass; the existing chunk-size warning
+  remains. The dialog was not visually checked in a browser and no live orders
+  were placed.
+
 ## LTP-based virtual levels and exit target: 2026-12-03
 
 - The full frontend suite passes **138 tests**; both typechecks and the

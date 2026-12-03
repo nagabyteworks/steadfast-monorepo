@@ -74,9 +74,11 @@ confirmed SL-LMT.
 The CE/PE buy/sell dropdowns and the position table's SL-LMT plus actions share
 an editable lot/trigger/limit dialog. Dropdown lots start from the main form;
 position/group actions start from their actual open quantity and contract lot
-size. BUY protection defaults to a SELL trigger at LTP minus SL points and a
-limit one rupee lower; SELL protection reverses both signs. Defaults are filled
-once, and unavailable LTP does not prevent entering explicit prices.
+size. BUY protection defaults to a SELL trigger at `max(LTP - SL points, 1)`
+and a limit at `max(trigger - 1, trigger - 0.5)` (trigger minus 0.5).
+SELL protection defaults to a BUY trigger at LTP plus SL points and a limit
+one rupee higher. Defaults are filled once, and unavailable LTP does not
+prevent entering explicit prices.
 
 Flattrade `/stopOrder` submits a new standalone SL-LMT directly, without
 OrderBook/matching-stop checks, owned-stop gates or a contract CSV lookup.

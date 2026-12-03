@@ -54,8 +54,8 @@ These are requirements, not claims of live-broker certification. See
   trigger-only edit or target milestone restores the normal ₹1 offset.
   UI price adjustments change the value by ₹1, not by an instrument tick.
 - The Buy CE/PE dropdown's stop-loss action protects a BUY with a SELL
-  SL-LMT: trigger = option LTP minus predefined SL points, limit = trigger
-  minus ₹1. Sell CE/PE protects a SELL with a BUY SL-LMT using plus SL points
+  SL-LMT: trigger = max(option LTP minus predefined SL points, ₹1), limit =
+  max(trigger minus ₹1, trigger minus ₹0.5). Sell CE/PE protects a SELL with a BUY SL-LMT using plus SL points
   and plus ₹1. Prices are filled once when opening, not overwritten by later
   ticks; users can edit both prices and the lot count. Unavailable default
   prices do not prevent entering explicit prices manually.
@@ -63,6 +63,10 @@ These are requirements, not claims of live-broker certification. See
   Dropdown lots start at the main Lot / Quantity value. Position/group plus
   actions use the actual symbol, exchange, product, lot size, side and remaining
   quantity, independently of the main selection.
+- Used displays broker-reported margin when available; otherwise its labelled
+  estimate is open long-option premium and excludes short-position margin.
+  Available is an estimate of displayed Funds plus net P&L, not a confirmed
+  broker or settlement balance.
 - Manual Flattrade SL-LMT always submits a fresh standalone order, without
   checking existing orders, owned-stop uncertainty or contract CSV availability.
   The broker handles existing-order and contract concerns. Captured lot size
