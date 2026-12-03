@@ -3,6 +3,26 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## SL/target row and notifications: 2026-12-03
+
+- Frontend typecheck and production build pass; the build retains its existing
+  large-chunk warning. A focused selection of 74 table, notification, lot,
+  order, P&L and protection tests passes, covering the revised displays, timing,
+  outside click, contract-lot parent exits and the existing manual-stop path.
+  No live orders or broker balance verification were made.
+- The full frontend suite passes **135 tests**; frontend and API typechecks and
+  the frontend production build pass. Mocked API tests cover separate virtual
+  SL deletion, long/short triggers, stale revisions, external pending stops,
+  ambiguous submissions, repeated partial-fill reconciliation, and managed
+  unprotected partial group exits, and partial emergency exits after definite
+  stop rejection. Used and Available are estimates, not
+  certified broker or next-day settlement figures. See
+  [implementation status](IMPLEMENTATION_STATUS.md) for safety limitations.
+- The full API suite passes **134 of 136 tests**. The two previously
+  documented default-protection trading-day fixture failures remain: broker
+  stops/lot-wise protection and editable target-trailing distance each expect
+  HTTP 200 but receive 409. No live broker orders or deployment were made.
+
 ## Manual SL-LMT wire format and HTTP rejections: 2026-12-03
 
 - Two new regressions first failed: manual stops used a different encoded

@@ -24,10 +24,12 @@ These are requirements, not claims of live-broker certification. See
 - The target is virtual and stored/advanced by the server. It is not a broker
   target order and reaching it does not exit the position. The server advances
   the existing SL-LMT trigger to the previous target and moves the next target
-  out by the configured step. The broker SL-LMT is the only exit trigger.
-- Do not use browser-side virtual SL/target triggers or independent stop-loss
-  trailing. WebSocket price processing is server-side and advances target
-  milestones; it does not submit a virtual exit.
+  out by the configured step. The broker SL-LMT owns managed-stop exits.
+- Do not use browser-side price triggers or independent stop-loss trailing.
+  A separately configured virtual SL is monitored server-side and may submit
+  an exit only when broker stops and other exits are absent or confirmed
+  terminal; an uncertain stop or exit blocks it. Deleting the virtual SL does
+  not alter a broker stop. A feed outage or unfilled limit can leave risk open.
 - Initial protection levels use the verified opening fill. Additional fills
   must not change an already-open group's reference level.
 - Lots from the same entry order form one displayed/protected group. The
@@ -129,9 +131,9 @@ These are requirements, not claims of live-broker certification. See
 ## Market data and display
 
 - All action notifications and new actionable notices appear one at a time
-  above Total Capital. A lone message lasts ten seconds; queued batches use
-  two seconds per message, including the last. The bell retains newest-first
-  history until dismissal/Clear, independently of transient expiry.
+  as a top-right toast for at most five seconds. The bell retains newest-first
+  history until dismissal/Clear, independently of transient expiry, and closes
+  on outside clicks.
   Identical messages are deduplicated; unchanged polling neither restarts
   timers nor re-adds dismissed notices.
 - Suppress static server-managed trading boilerplate and textual stream status.

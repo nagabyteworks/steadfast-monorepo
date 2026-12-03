@@ -4,6 +4,7 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+instruction.md
 
 # Dependencies and generated files
 node_modules/

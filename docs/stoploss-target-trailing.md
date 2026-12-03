@@ -41,6 +41,13 @@ remain visible and faded; ledger-only closed groups expire after one minute.
 Stop and target adjustment controls move
 prices by ₹1, not by the instrument's tick size.
 
+An independent virtual SL can also be set, adjusted or deleted per server-owned
+group. Its initial level uses entry price minus configured SL points for a long,
+plus those points for a short. The server monitors it only when broker SL-LMT
+and other exits are absent or confirmed terminal. It reserves lots before
+submitting marketable limits; unknown acknowledgements remain reserved and
+require broker verification. Deleting it never cancels a broker stop.
+
 ## Editing and cancellation
 
 Editing a group's SL trigger requests a modification of its existing SL-LMT.
@@ -66,6 +73,8 @@ once, and unavailable LTP does not prevent entering explicit prices.
 
 Flattrade `/stopOrder` submits a new standalone SL-LMT directly, without
 OrderBook/matching-stop checks, owned-stop gates or a contract CSV lookup.
+It uses a symbol lock and durable intent to suspend virtual exits, and rejects
+submission while a ledger exit is in flight.
 It never modifies an existing stop. A captured lot-size hint permits ten-lot
 chunking and is excluded from the broker payload; without it, the broker
 validates the full requested quantity. Basic valid prices/payload identity,
@@ -83,9 +92,9 @@ Manual submission is permitted even alongside ambiguous existing stops.
 Broker acknowledgements do not
 prove fills; verify partial/uncertain totals before retrying, and manage other
 pending orders to avoid over-closing or reversing the position.
-Action and new actionable navigation notices appear above Total Capital,
-one at a time: ten seconds for a lone message, two seconds each for a queued
-batch. Bell history is newest-first with separators, dismissal and Clear.
+Action and new actionable navigation notices appear as a top-right toast,
+one at a time for at most five seconds. Bell history is newest-first with
+separators, dismissal, Clear and outside-click closing.
 Static trading/stream notices are replaced by green/yellow/red broker icons.
 
 ## Exits
@@ -98,8 +107,9 @@ position side and quantity; it does not require confirmed protection.
 
 Owned group Exit Lot uses the existing confirmed SL-LMT. Unowned history/carry
 groups submit fresh exits for their remaining quantity using parent identity,
-without sending synthetic IDs to managed endpoints. The API modifies
-it to a marketable limit for the exit. For partial coordinated exits, the protective
+without sending synthetic IDs to managed endpoints. Server-owned groups without
+a broker stop can exit selected ledger lots through reserved marketable limits
+after broker checks. For partial coordinated exits, the protective
 quantity is reduced and confirmed before a separate limit order is used for
 only the released quantity. Ambiguous submissions block retries until broker
 state is reconciled. Acknowledgement is not confirmation of execution.

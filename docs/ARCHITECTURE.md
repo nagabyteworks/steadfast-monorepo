@@ -73,7 +73,8 @@ Explicit HTTP 4xx `Not_Ok` rejections without an order ID return the broker
 message (session key redacted); timeouts, HTTP 5xx and ambiguous
 acknowledgements remain uncertain and are never retried automatically.
 It does not read OrderBook, resolve a contract CSV, inspect existing owned
-stops, acquire their lifecycle lock, or modify an existing order. An optional
+stops, or modify an existing order. It uses the symbol lock and a durable
+intent to coordinate with virtual exits, and rejects an in-flight ledger exit. An optional
 captured lot-size hint splits larger totals into ten-lot chunks and is never
 forwarded to the broker; without it, the broker validates the requested
 quantity. Existing stops and target state are unchanged. Standalone stops do
@@ -225,8 +226,10 @@ opposite-side order for the displayed remaining quantity using the broker
 position's actual identity. Protected
 exits modify the group's existing SL-LMT to a marketable limit. A partial exit
 reduces the stop quantity and waits for confirmation before submitting a
-separate limit for only the released quantity. No browser-side virtual trigger,
-UI monitor toggle, or independent trailing-stop-loss flow is used.
+separate limit for only the released quantity. A server-owned unprotected
+group may exit selected ledger lots with separately reserved marketable limits
+after broker checks; unowned groups use the fresh-exit path. There is no
+browser-side virtual trigger, UI monitor toggle, or independent trailing SL.
 
 [riskStore.ts](../steadfast-api/src/stores/riskStore.ts) saves rules in SQLite keyed by
 symbol and stores opening order/fill identity in `risk_lifecycle` keyed by
@@ -327,10 +330,15 @@ Broker position/order/trade reconciliation updates remaining quantities and
 state. A cancelled stop retains ownership until terminal broker evidence
 allows that group to be re-armed.
 
-There is no browser price monitor or virtual SL/target trigger path. The API
-rejects legacy trigger requests for virtual symbol rules; the WebSocket service
-is supplied only broker-stop target milestones. The milestone updates the
-virtual target and existing stop terms, not an exit request. Broker stop
+There is no browser price monitor. The API rejects legacy virtual symbol
+trigger requests, but supplies explicitly configured virtual lot SLs to the
+server WebSocket monitor. Each trigger rechecks the quote, revision, position,
+orders and durable stop intents under an in-process symbol lock, then reserves
+the lot before sending a marketable limit. Acknowledged orders are reconciled
+against fills. Unidentified uncertain submissions remain reserved and cannot
+be safely resolved automatically. External clients and separate processes can
+race these checks. Target milestones update the virtual target and existing
+stop terms, not an exit request. Broker stop
 triggering and fills are reconciled from Flattrade order/position/trade books.
 An order acknowledgement is retained as pending rather than treated as a fill;
 unresolved requests remain blocked from retry until broker state is known.
@@ -339,11 +347,10 @@ Owned group exits modify the owned SL-LMT instead of submitting a parallel
 market-close order. Monitoring, network and broker outages or an unfilled
 triggered limit can leave a position open.
 
-Action messages and newly added actionable navigation notices share one
-FIFO transient row above Total Capital. A lone message lasts ten seconds;
-a queued batch lasts two seconds per message, including its final message.
+Action messages and newly added actionable navigation notices share a
+top-right FIFO toast; each message lasts at most five seconds.
 The bell opens retained newest-first history with separators, per-message
-dismissal and Clear; dismissal/Clear also remove queued entries. Repeated
+dismissal and Clear; an outside click closes the dialog. Dismissal/Clear also remove queued entries. Repeated
 messages are deduplicated, and unchanged polling does not extend visibility or
 repopulate dismissed history. Static trading boilerplate and stream-status text
 are suppressed; trade/broker icons show green for authenticated fresh data,
