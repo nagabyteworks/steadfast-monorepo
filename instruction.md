@@ -1,2 +1,3 @@
-1. always show the message row, which is above the "total capital" row, dont hide it when there is no message.
-2. in the sl-lmt column, show the sl-lmt open order trigger price. in the parent (symbol) row, user can freely place the any sl-lmt order like we do in the group lot now, no need to show the trigger price in the symbol row but in the group lot row, it should show the trigger price of the open sl-lmt order and user should be able to edit it. if there is no open order then show the + button. but now even when there is open order for the group lot, it still shows only the + button, not the trigger price.
+1. when placing the sl-lmt order, it is placed as algo order. i want it to place it as normal user like order, not the algo order. because user not able to close the algo order, user can only cancel and create another sl order to close it.
+2. in the sl and target column in the position table, the values are not shown for sl and target of the respective group lot.
+3. when the normal sl-lmt order is placed, it should map to the respective group lot based on the pending sl-lmt order.
