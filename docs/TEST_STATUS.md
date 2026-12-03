@@ -3,6 +3,20 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## LTP-based virtual levels and exit target: 2026-12-03
+
+- The full frontend suite passes **138 tests**; both typechecks and the
+  frontend production build pass (existing large-chunk warning).
+- The full API suite passes **141 of 143 tests**; the same two documented
+  trading-day fixture failures remain. Mocked tests cover group target exits,
+  long/short crossing, stale changes, pending external stops, managed-stop
+  coordination, and uncertain broker acknowledgements.
+- The existing WebSocket risk-monitor and Flattrade lifecycle suites pass
+  **54 tests** with `PROFILE=dev` in the existing virtual environment.
+- The updated controls have not been visually verified in a browser.
+- No live orders were placed. Pending unidentified/shared broker stops remain
+  the user's responsibility and can reopen or reverse a position.
+
 ## SL/target row and notifications: 2026-12-03
 
 - Frontend typecheck and production build pass; the build retains its existing

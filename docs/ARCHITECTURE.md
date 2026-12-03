@@ -214,10 +214,10 @@ prices, rather than inventing exits. A display group acquires server ownership
 only through compatible genuine ledger IDs, never synthetic history IDs.
 
 Lot-wise is the default table grouping. Parent symbol rows contain aggregate
-position/status only; group rows own the editable stop trigger and virtual
-target. The stop editor requests a modification of the existing SL-LMT; the
-target editor updates persisted server state. Requests are displayed as
-confirmed only after broker reconciliation. UI step controls use ₹1 changes,
+position/status only; group rows own the independent virtual SL and exit target.
+Unset values are LTP-based suggestions marked inactive until adjusted. Their
+edits persist independently of broker SL-LMT and managed target trailing.
+UI step controls use ₹1 changes,
 not the instrument tick. Closed ledger-only groups remain visible for one minute.
 
 Owned group edit and exit actions call the lot-protection API. Unowned display
@@ -332,13 +332,16 @@ allows that group to be re-armed.
 
 There is no browser price monitor. The API rejects legacy virtual symbol
 trigger requests, but supplies explicitly configured virtual lot SLs to the
-server WebSocket monitor. Each trigger rechecks the quote, revision, position,
+server WebSocket monitor, alongside separate group exit targets. Each trigger rechecks the quote, revision, position,
 orders and durable stop intents under an in-process symbol lock, then reserves
 the lot before sending a marketable limit. Acknowledged orders are reconciled
 against fills. Unidentified uncertain submissions remain reserved and cannot
 be safely resolved automatically. External clients and separate processes can
-race these checks. Target milestones update the virtual target and existing
-stop terms, not an exit request. Broker stop
+race these checks. A target crossing uses the confirmed owned stop when
+possible, otherwise reserves lots and sends marketable limits. Per user
+instruction, unidentified or shared broker SL-LMT orders remain pending and
+must be managed manually to avoid reversal. Separate managed target-trailing
+milestones update their own target and existing stop terms, not an exit request. Broker stop
 triggering and fills are reconciled from Flattrade order/position/trade books.
 An order acknowledgement is retained as pending rather than treated as a fill;
 unresolved requests remain blocked from retry until broker state is known.

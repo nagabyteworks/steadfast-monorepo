@@ -3,9 +3,10 @@
 Snapshot: current uncommitted working tree. This is not a release or deployment
 approval. See [test status](TEST_STATUS.md) for the latest observed results.
 
-UI follow-up (2026-12-03): group SL and target levels use numeric displays
-with one-point adjustment buttons; uncertain broker levels remain read-only.
-The separately persisted virtual SL can be set, adjusted and deleted without
+UI follow-up (2026-12-03): group virtual SL and independent exit target use
+numeric displays with one-point adjustment buttons. Unset levels show
+LTP-based suggestions explicitly marked inactive and are activated by a click.
+The separately persisted virtual SL can be adjusted and deleted without
 deleting the broker SL-LMT. Manual SL-LMT submission does not require target
 or target-trailing settings. Parent and group exit quantities count contract
 lots; managed partial group exits first confirm the reduced broker stop.
@@ -26,8 +27,10 @@ one owned SL-LMT per managed entry-order group. The server stores virtual target
 milestones and advances the same broker stop; milestones do not exit. Browser
 virtual triggers and independent stop-loss trailing remain disabled in the
 browser. An explicitly configured separate server virtual SL may submit an
-exit only without an active or uncertain broker stop/exit. Group rows own
-editable SL and target values; parent symbol rows show aggregate status only.
+exit only without an active or uncertain broker stop/exit. An independent
+virtual exit target is separately persisted and monitored; the existing managed
+target-trailing milestone remains a distinct rule. Group rows own virtual SL
+and exit target values; parent symbol rows show aggregate status only.
 Owned group Exit Lot routes through the confirmed group stop. Unowned
 history/carry groups use fresh exits without synthetic ownership IDs. Close All/Selected and
 parent position Exit instead submit fresh market-like exits; pending orders
@@ -59,6 +62,7 @@ uncertainty without automatic retry.
 | First-fill entry protection | IN PROGRESS | [Lifecycle reconstruction](../steadfast-api/src/domain/positionLifecycle.ts) and [trailing protection](../steadfast-api/src/services/trailingProtection.ts) correlate managed entry orders with verified fills, group contract lots by entry-order identity, and arm mandatory target-trailing state plus a broker SL-LMT. The selected entry distances are required and no manual/static/virtual-only fallback is exposed. | Incomplete or ambiguous broker history remains a reconciliation blocker. Cross-day continuity and live broker behavior are unverified. |
 | Server target milestones and broker SL-LMT | TESTED | The server WebSocket monitor receives target milestones for owned stops and modifies the same confirmed SL-LMT; the milestone does not submit an exit. Broker stop ownership prevents a parallel virtual exit. App target values synchronize to the server snapshot; parent rows do not expose SL/target prices. | A server/feed outage stops target advancement; a broker-triggered limit can remain unfilled. End-to-end timing and outage recovery are not live-certified. |
 | Separate server virtual SL | TESTED (mocked) | Group virtual SL is stored independently and can be removed without cancelling an SL-LMT. The server checks the revision, fresh quote, broker position and orders, reserves before submission, and uses a marketable LMT. Active or uncertain managed/manual broker stops suspend it; an in-flight lot exit blocks a new manual stop. | Unknown manual-stop or virtual-exit acknowledgements without order IDs remain suspended with no resolution UI. External broker actions and separate API processes can race snapshots; feed outages and unfilled limits leave positions open. |
+| Independent virtual exit target | TESTED (mocked) | Group target is activated by adjustment and persisted separately from the broker SL-LMT. A fresh crossing exits through the confirmed owned group stop when possible, otherwise submits reserved marketable limits. Initial suggestions use LTP and the configured points; shorts reverse the signs and virtual SL has a ₹0.05 floor. | On the user's instruction, unidentified/shared broker SL-LMT orders are left pending and require manual cancellation; they can reopen or reverse a position. Existing managed target-trailing milestones remain separate and active. Unknown submissions and external/process races remain unresolved; no live broker validation. |
 | Coordinated group exits | IN PROGRESS | Group Exit modifies the owned SL-LMT for a full exit and confirms reduced protection before a partial released-quantity limit. Server-owned groups without a stop can submit separately reserved limits for selected ledger lots, after broker checks. After a definite protection rejection, selected lots may use the existing emergency path with verified depth. Parent Exit and Close All use the separate fresh-exit path below. | Unknown submissions remain reserved without a resolution UI; the emergency path lacks three-attempt repricing. External trading can race snapshots, and acknowledgements are not fills. No live verification has been performed. |
 | Percentage partial exits | NOT STARTED | No 25/50/75/100% workflow or confirmed remaining-quantity tracking. | Requires centralized exits, lot rounding/validation, and broker reconciliation. |
 | Broker order and fill reconciliation | IN PROGRESS | Three-second cycles compare bulk PositionBook, OrderBook M/I and TradeBook data; order fill summaries, remaining quantity and weighted average fill prices are persisted when changed. Pending exits, active orders and flat positions are reconciled against broker evidence. | Broker history retention/completeness and read-endpoint rate limits are unverified. Cross-day lifecycle recovery, all product types, independent-host locking and complete execution/cancellation resolution remain incomplete. |

@@ -42,19 +42,26 @@ Stop and target adjustment controls move
 prices by ₹1, not by the instrument's tick size.
 
 An independent virtual SL can also be set, adjusted or deleted per server-owned
-group. Its initial level uses entry price minus configured SL points for a long,
-plus those points for a short. The server monitors it only when broker SL-LMT
+group. Its inactive suggested level uses LTP minus configured SL points for a
+long, plus those points for a short, with a ₹0.05 floor. Adjusting activates it.
+The server monitors it only when broker SL-LMT
 and other exits are absent or confirmed terminal. It reserves lots before
 submitting marketable limits; unknown acknowledgements remain reserved and
 require broker verification. Deleting it never cancels a broker stop.
 
+A separate virtual exit target is suggested from LTP plus target points for a
+long, or minus points for a short. It remains inactive until adjusted and does
+not depend on SL-LMT settings. When crossed, the server coordinates a confirmed
+owned stop when possible; otherwise it submits reserved marketable limits.
+The user must manage any unidentified/shared pending stops manually: they may
+reopen or reverse the position. The managed target-trailing milestone remains
+separate and can still advance its broker stop.
+
 ## Editing and cancellation
 
-Editing a group's SL trigger requests a modification of its existing SL-LMT.
-The UI shows the requested price only after broker confirmation. Editing the
-target updates the server's virtual target state; the next milestone uses that
-saved value. Changes from either the server or UI are reconciled into the same
-group snapshot.
+Editing the displayed virtual levels does not modify the existing SL-LMT or
+the managed target-trailing milestone. Broker stop terms are shown separately
+and remain subject to broker confirmation.
 
 If a stop is cancelled through the server, UI, or broker, reconciliation
 updates the displayed state. A group can be re-armed only after cancellation is

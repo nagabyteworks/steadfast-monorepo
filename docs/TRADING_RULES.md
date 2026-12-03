@@ -21,8 +21,8 @@ These are requirements, not claims of live-broker certification. See
 - Every managed entry is protected by a server-side target-trailing rule and a
   broker SL-LMT. Predefined stop, target, and target-trailing distances are
   always enabled; users may edit the values but may not disable them.
-- The target is virtual and stored/advanced by the server. It is not a broker
-  target order and reaching it does not exit the position. The server advances
+- The managed entry target is a server-side trailing milestone, not a broker
+  target order; reaching this milestone does not exit the position. The server advances
   the existing SL-LMT trigger to the previous target and moves the next target
   out by the configured step. The broker SL-LMT owns managed-stop exits.
 - Do not use browser-side price triggers or independent stop-loss trailing.
@@ -30,6 +30,15 @@ These are requirements, not claims of live-broker certification. See
   an exit only when broker stops and other exits are absent or confirmed
   terminal; an uncertain stop or exit blocks it. Deleting the virtual SL does
   not alter a broker stop. A feed outage or unfilled limit can leave risk open.
+- A separate click-activated group virtual exit target uses LTP and configured
+  target points, independently of SL-LMT. Reaching it submits a group exit.
+  Use the confirmed owned stop when it can be coordinated; otherwise submit
+  fresh limits and leave unidentified/shared broker stops for the user to
+  handle manually. Pending stops can reopen or reverse a position.
+- Unset virtual SL and exit targets are inactive LTP-based suggestions, not
+  protection. For longs use LTP minus SL points, with a ₹0.05 SL floor, and
+  LTP plus target points; reverse directions for shorts. A click adjusts and
+  activates the suggested level.
 - Initial protection levels use the verified opening fill. Additional fills
   must not change an already-open group's reference level.
 - Lots from the same entry order form one displayed/protected group. The
@@ -37,8 +46,8 @@ These are requirements, not claims of live-broker certification. See
   freeze-split entry orders remain separate groups.
 - Each active group has one owned SL-LMT for its remaining quantity. The table
   parent row reports aggregate status only; SL and target values are edited on
-  group rows. A group trigger edit updates its existing SL-LMT, and a target
-  edit updates the corresponding server state.
+  group rows. Their virtual-level edits do not change the existing SL-LMT or
+  managed target-trailing milestone.
 - Automatically managed sell SL-LMT limits are ₹1 below their triggers; buy
   limits are ₹1 above. A manual stop-dialog update may use a different valid,
   tick-aligned limit. It is persisted/confirmed with the owned stop; the next
