@@ -31,10 +31,16 @@ These are requirements, not claims of live-broker certification. See
   terminal; an uncertain stop or exit blocks it. Deleting the virtual SL does
   not alter a broker stop. A feed outage or unfilled limit can leave risk open.
 - A separate click-activated group virtual exit target uses LTP and configured
-  target points, independently of SL-LMT. Reaching it submits a group exit.
+  target points, independently of SL-LMT. With group T disabled, reaching it submits a group exit.
   Use the confirmed owned stop when it can be coordinated; otherwise submit
   fresh limits and leave unidentified/shared broker stops for the user to
   handle manually. Pending stops can reopen or reverse a position.
+- Group target T instead advances the virtual SL to the last crossed target
+  and the target by the configured trailing step without exiting; it catches
+  up across gaps and reverses direction for shorts. It updates a confirmed
+  owned group SL-LMT without weakening it, waits for broker confirmation, and
+  leaves manual SL-LMT orders to the user. Deleting T restores the fixed exit
+  target, which may then trigger on a subsequent qualifying tick.
 - Unset virtual SL and exit targets are inactive LTP-based suggestions, not
   protection. For longs use LTP minus SL points, with a ₹0.05 SL floor, and
   LTP plus target points; reverse directions for shorts. A click adjusts and
@@ -46,8 +52,8 @@ These are requirements, not claims of live-broker certification. See
   freeze-split entry orders remain separate groups.
 - Each active group has one owned SL-LMT for its remaining quantity. The table
   parent row reports aggregate status only; SL and target values are edited on
-  group rows. Their virtual-level edits do not change the existing SL-LMT or
-  managed target-trailing milestone.
+  group rows. Direct virtual-level edits do not change the existing SL-LMT;
+  group T advances the owned broker stop when its milestone is crossed.
 - Automatically managed sell SL-LMT limits are ₹1 below their triggers; buy
   limits are ₹1 above. A manual stop-dialog update may use a different valid,
   tick-aligned limit. It is persisted/confirmed with the owned stop; the next
@@ -63,6 +69,10 @@ These are requirements, not claims of live-broker certification. See
   Dropdown lots start at the main Lot / Quantity value. Position/group plus
   actions use the actual symbol, exchange, product, lot size, side and remaining
   quantity, independently of the main selection.
+- Virtual SL and independent exit targets are persisted in the API and
+  monitored by the WebSocket service when eligible. UI clients refresh saved
+  levels on WebSocket change notifications and reconnect; a saved target is
+  not proof that the broker stream or exit execution is currently available.
 - Used displays broker-reported margin when available; otherwise its labelled
   estimate is open long-option premium and excludes short-position margin.
   Available is an estimate of displayed Funds plus net P&L, not a confirmed

@@ -51,11 +51,37 @@ require broker verification. Deleting it never cancels a broker stop.
 
 A separate virtual exit target is suggested from LTP plus target points for a
 long, or minus points for a short. It remains inactive until adjusted and does
-not depend on SL-LMT settings. When crossed, the server coordinates a confirmed
+not depend on SL-LMT settings. With T off, when crossed, the server coordinates a confirmed
 owned stop when possible; otherwise it submits reserved marketable limits.
 The user must manage any unidentified/shared pending stops manually: they may
 reopen or reverse the position. The managed target-trailing milestone remains
-separate and can still advance its broker stop.
+separate.
+
+The group target's T control activates virtual target trailing using the
+displayed target and a snapshot of the configured target-trailing points.
+Crossing the target advances the virtual SL to the last crossed milestone and
+the target one step beyond it, without a target exit; shorts advance downward.
+The server catches up multiple crossed milestones. It will not weaken an
+already tighter virtual or managed broker stop. A confirmed owned group SL-LMT
+is modified through its broker-confirmation lifecycle; virtual levels remain
+unchanged while confirmation is pending. An uncertain modification blocks
+further changes, and the target cell shows a warning. A shared managed stop
+cannot be trailed for a single group. Manually placed broker stops are never
+modified by T; the user must update them, and the virtual SL remains suspended
+while a broker stop or an uncertain exit exists.
+
+Deleting T disables trailing but keeps the current target active as a fixed
+group exit. The broker's separate managed milestone resumes where applicable.
+The underlying virtual levels still depend on the API, WebSocket and live
+feed; a saved setting does not guarantee that any broker modification or exit
+will be accepted or filled.
+
+The API persists both virtual levels; the WebSocket service loads and evaluates
+eligible rules against broker ticks. It notifies connected UIs when saved
+levels change and when they connect, and the UI reloads the ledger. A saved
+level is not proof that the broker stream is connected, that a stop is eligible
+to monitor, or that an exit was filled. Periodic refresh is a fallback if a
+notification is missed.
 
 ## Editing and cancellation
 

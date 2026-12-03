@@ -3,6 +3,37 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Target trailing recheck: 2026-12-04
+
+- **7 API**, **23 frontend** and **25 WebSocket** focused tests pass with
+  mocks. At a long target of ₹120 and step ₹10, the exact ₹120 crossing
+  advances SL to ₹120 and target to ₹130 without an exit; a later SL
+  crossing submits a limit exit for one lot. No live order or deployment
+  was tested.
+
+## Group target trailing and responsive layout: 2026-12-03
+
+- **8 focused API tests**, **25 WebSocket monitor/dispatch tests**, and
+  **42 frontend tests** pass with mocked data. The API protection file passes
+  **59 of 61 tests**; the same two previously documented trading-day fixture
+  failures remain. Both typechecks and the frontend build pass; the build
+  retains its existing chunk-size warning.
+- A local offline trade-view fixture was measured at 320, 375, 390, 768, 980
+  and 1440px. The mobile strike controls fit without overlap, and the trade
+  container uses the available width. The fixture's broker requests were
+  intentionally unavailable; its startup logged network errors. No live
+  broker, order, deployment or end-to-end validation was performed.
+
+## Virtual-level WebSocket/UI sync: 2026-12-03
+
+- **4 focused API tests**, **56 WebSocket monitor/lifecycle tests**, and
+  **30 frontend tests** pass with mocked broker interactions. Coverage includes
+  saved levels and removal, suspended virtual SL, change notifications,
+  reconnect, failed refresh and an update racing a local edit.
+- Both TypeScript typechecks and the frontend production build pass; Pylance
+  syntax checks pass for both changed Python files. The build retains its
+  chunk-size warning. No live broker stream, orders or deployment were tested.
+
 ## Mobile positions layout: 2026-12-03
 
 - **21 focused tests** pass across positions and virtual levels, including

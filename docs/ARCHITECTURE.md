@@ -56,6 +56,20 @@ TypeScript. Vue single-file component scripts use `lang="ts"`; `vue-tsc
 Domain contracts shared across frontend state and components live in
 `steadfast-app/src/types/`.
 
+The API persists virtual levels in the lot ledger and supplies eligible rules
+to the WebSocket risk monitor. A digest over active lots' saved virtual levels
+detects edits, deletion and suspended stops independently of monitor eligibility.
+The WebSocket broadcasts a change notification (not the levels) and sends one
+on client connection; the UI reloads the authoritative lot ledger. In-flight
+local virtual-level edits defer this refresh until their response is applied.
+Periodic API refresh remains a fallback if a notification is missed.
+Group target T stores its step and broker-modification intent in the lot
+ledger. The monitor reports target crossings to the API, which computes
+catch-up milestones and updates virtual levels atomically for the group.
+Owned group stops are modified first; levels advance only after reconciliation
+confirms the stop. Existing broker target milestones are suppressed for the
+group while T is active. Manual stops remain under user control.
+
 `useStopLossOrder.ts` owns the four dropdowns' and position/group actions'
 shared dialog. It captures contract identity and default prices once, exposes
 editable lots/trigger/limit, and prevents overlapping submissions or genuine
@@ -106,9 +120,9 @@ each REST seed wait is bounded to ten seconds so it cannot stall the live feed.
   API binds to loopback; CORS/origin checks and the internal token are not user
   authentication.
 - [Python WebSocket service](../steadfast-websocket/flattrade/flattrade_websocket.py)
-  receives broker LTP updates and evaluates only server target milestones
-  returned by the API for owned broker stops. Milestones call the API to
-  advance the same SL-LMT; the browser is not a trigger source. The API tells
+  receives broker LTP updates and evaluates API-provided managed milestones
+  and eligible virtual group rules. Crossings call the API to advance or exit;
+  the browser is not a trigger source. The API tells
   the service to reload after a protection edit (loopback `sync_risk` IPC,
   collapsed over 100 ms); the service also polls as a recovery fallback. An
   authenticated reconnect signals the API reconciliation scheduler. Broker

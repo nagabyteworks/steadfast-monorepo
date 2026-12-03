@@ -5,10 +5,12 @@ approval. See [test status](TEST_STATUS.md) for the latest observed results.
 
 UI follow-up (2026-12-03): group virtual SL and independent exit target use
 numeric displays with one-point adjustment buttons. Unset levels show
-LTP-based suggestions explicitly marked inactive and are activated by a click.
+LTP-based suggestions, without an inactive text label, are activated by a click.
 The positions table uses consistent column alignment and padding and aligns
 Exit buttons; call and put strike selectors offer adjacent-strike
 buttons as well as the existing dropdown and wheel selection.
+The trade page uses a fluid-width desktop container; on narrow screens the
+call and put symbols and strike selectors stack into aligned columns.
 On mobile, position groups use separate SL and target rows and a distinct
 SL-LMT/exit action row; the panel grows with its content rather than nesting a
 fixed-height scroller. Daily values and position tabs use a compact layout.
@@ -28,6 +30,21 @@ net P&L. These are not verified settlement balances: funds may already reflect
 trading cash flows, and settlement/charges can differ. Missing required inputs
 display N/A. Total Capital percentage
 retains its prior capital denominator so risk thresholds do not change.
+
+Virtual-level synchronization (2026-12-03): the API ledger remains the
+durable source of virtual SL and exit targets. The WebSocket service monitors
+eligible rules and signals clients when saved levels change; browsers reload
+the ledger, including after reconnects. A refresh arriving during a local edit
+is deferred until the edit finishes. This does not certify stream availability
+or change the existing suspension of virtual SL while broker protection exists.
+
+Group target T (2026-12-03) switches the independent target from an exit into
+server-monitored trailing. The API persists the step, catches up crossed
+milestones, and waits for owned broker stop confirmation before updating the
+group's displayed virtual levels. Unconfirmed changes show a warning and block
+edits; manual stops remain the user's responsibility. Removing T restores the
+fixed exit target. These flows are verified with mocks only; an SL-LMT can
+still be rejected, remain unfilled, or require reconciliation.
 
 The current protection contract is mandatory server-side target trailing with
 one owned SL-LMT per managed entry-order group. The server stores virtual target
@@ -78,7 +95,7 @@ uncertainty without automatic retry.
 | Marketable-LMT exit repricing | NOT STARTED | Existing exit paths use a 2% LTP buffer and a fixed 0.05 tick; no bounded cancellation/replacement lifecycle. | Obtain fresh depth, instrument tick size and price bands; implement the agreed three-attempt policy and confirm cancellation and remaining quantity before replacement. |
 | Per-position state and audit history | IN PROGRESS | SQLite persists symbol-keyed rules and opening-fill identity; rule revisions guard trailing progress. | Stable account/exchange/product/lifecycle identity, execution and edit history, timestamp ordering, and safe concurrent updates remain incomplete. |
 | Grouped positions and UI | TESTED (display/mocked); server recovery IN PROGRESS | [Positions table](../steadfast-app/src/components/PositionsTableComponent.vue) reconstructs chronological deduplicated trade fills with FIFO closes, separate re-entries and reversal remainders. Each opening order retains its prices, quantity and remaining lots. Closed historical rows remain faded; ledger-only closed groups expire after one minute. Missing/inconsistent history uses a coherent ledger or explicit parent/carry-forward prices and quantity. Compatible genuine IDs alone attach server ownership; unowned rows expose no managed protection editor and use fresh group exits. | Display fallback does not repair or certify server protection. Server lifecycle recovery still requires complete verified history/settings and excludes ambiguous carry/exited/reversed lifecycles. Live broker evidence remains unverified. |
-| Other UI controls | IN PROGRESS | Entry points remain editable, but the form always sends server monitoring with mandatory positive SL, target, and target-trail distances, shown together as SL/T/TT inputs. Trades combines orders and executed trades; Pending Orders filters to active, nonterminal broker order states. The position row uses broker realized P&L and live calculated unrealized P&L independently of visible lot groups, consistent with the summary. Lot groups use the broker price factor and indicate unavailable prices. No browser monitor or protection-disable toggles remain. Owned group Exit Lot uses the lot-exit path; unowned display groups, Close All/Selected and parent Exit submit fresh market-like orders. | Broker latency, order acceptance/fills, and production interaction remain unverified. Lot-level attribution depends on ledger reconciliation. P&L charge calculations are estimates, not broker contract-note charges. |
+| Other UI controls | IN PROGRESS | Entry points remain editable, but the form always sends server monitoring with mandatory positive SL, target, and target-trail distances, shown together as SL/T/TT inputs. Trades combines orders and executed trades; Pending Orders filters to active, nonterminal broker order states. The position row uses broker realized P&L and live calculated unrealized P&L independently of visible lot groups, consistent with the summary. Lot groups use the broker price factor and indicate unavailable prices. Browser price triggers remain disabled; group T switches the independent virtual target between trailing and exit modes. Owned group Exit Lot uses the lot-exit path; unowned display groups, Close All/Selected and parent Exit submit fresh market-like orders. | Broker latency, order acceptance/fills, and production interaction remain unverified. Lot-level attribution depends on ledger reconciliation. P&L charge calculations are estimates, not broker contract-note charges. |
 | Manual stop-loss dropdown and position actions | TESTED (mocked) | All CE/PE dropdowns and open-position/group plus actions share an editable-lot, two-price dialog. Fresh SL-LMT submissions do not require virtual settings; they use the symbol lock and durable intents to prevent a simultaneous virtual exit, and block while a ledger exit is in flight. Captured lot size permits ten-lot chunking but is stripped from broker payloads. Existing owned stops/targets remain unchanged. | Basic payload/prices, trading and session/account gates remain. Broker validation and ambiguous/partial totals require manual verification. An uncertain intent without an order ID remains suspended; standalone stops do not acquire target trailing. No live orders or deployment. |
 | ATM, quote initialization and compact layout | TESTED (mocked/local browser) | Existing expiry/ATM, quote replay and timestamp-zero REST initialization remain unchanged. SL/T/TT share touching inputs with no point suffixes; outer controls have measured 16px gaps/padding and vertical spacing at 1440/1200/992/768/375px without document overflow. Buy/Sell values move to the upper summary; Gross P&L/Total Charges move below. Today's-expiry label is removed; one-click keys live in Settings. | Production feed behavior, broker acceptance and fills remain unverified; REST/cache data can be old. Browser validation uses mocked transport/data. |
 | Fresh Close All and parent position Exit | TESTED (mocked) | Fresh marketable LMT exits bypass protective-order coordination, leaving pending orders unchanged at submission. The shared broker route retains trading/session/account/contract/quantity gates and checks a fresh position-book snapshot for side and remaining quantity. UI click guards and error/uncertainty messages remain; group-count quantities are preserved. | Manual cancellation is required to avoid later reopening/reversal. Snapshot races, cross-client duplicates, broker acceptance and fills are not live-verified. Owned group Exit Lot and subsequent reconciliation/orphan cleanup remain unchanged. |
