@@ -1,1 +1,7 @@
-1. 
+1. by default, the virtual sl and target should be enabled by default.
+2. user should be manually able to edit the price in the virtual sl and target by typing inside it. but dont change the ui look.
+3. when user long press on the - and + button , it should continously increase or decrease the point instead of user click it each time to update the value. this applies to sl, target and strike selection.
+4. like sl column - an + button, show the same in the sl-lmt column to edit the sl-lmt order trigger price. when user edit (same user functionality as sl column) make a debounce call to the server to update the sl-lmt order. note, order should be like user manually placed order , not the algo order.
+5. in the sl-lmt order dialog, show the ltp price in the top right corner of the dialog. in the dialog, the sl limit price should be auto updated based on the trigger price, sl limit = trigger price -1. make the sl limit input disable by default and show the edit icon at the end to edit it manually if user wants but when the limit input is disabled, it should lively updated when trigger is updated.
+6. dont show the closed group lot in the position table, when the group lot row is closed, then hide it after 10 seconds.
+7. 
