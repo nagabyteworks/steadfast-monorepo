@@ -3,9 +3,12 @@
 Snapshot: current uncommitted working tree. This is not a release or deployment
 approval. See [test status](TEST_STATUS.md) for the latest observed results.
 
-Low-premium managed entries now persist verified-fill virtual defaults before
-broker-stop validation. Invalid broker stop prices remain action-required and
-are not submitted; partial fills preserve group edits. Existing untracked
+Managed entries attempt group broker SL-LMT orders after verified fills.
+Low-priced sell stops can use a tick-aligned band floor after a safe, recent
+matching broker quote; otherwise broker protection remains action-required.
+Group trigger controls modify only confirmed owned stops and show pending or
+uncertain broker state. Target trailing advances the same stop after broker
+confirmation. Partial fills preserve group edits. Existing untracked
 positions are not backfilled. Live broker and deployment verification are pending.
 For managed entries at any premium, a trade arriving before its position
 snapshot no longer causes the saved entry settings to be discarded.

@@ -15,7 +15,9 @@ from an accepted request.
 - Reaching a target milestone does not exit the position. The server advances
   the existing SL-LMT trigger to the previous target and moves the next virtual
   target farther out by the configured trailing step. For a long, the broker
-  sell limit is ₹1 below its trigger; for a short, the buy limit is ₹1 above.
+  sell limit is normally ₹1 below its trigger; for a short, the buy limit is
+  ₹1 above. Low-priced sell stops may use the verified lower price band as
+  their limit instead.
 - The broker stop remains at its last confirmed price if the server or feed is
   unavailable. A triggered SL-LMT can remain unfilled, so broker order state
   and fills must be checked.
@@ -52,12 +54,15 @@ position. Later fills inherit the group's saved levels, including edits and
 deletions; no levels are created before a verified fill. Existing or recovered
 groups are not automatically backfilled.
 
-Virtual defaults are saved before attempting broker SL-LMT setup. If the
-configured broker trigger is nonpositive, or its required one-rupee-away
-limit is not positive and tick-aligned, no invalid broker stop is sent and the
-position requires attention. Saved virtual levels do not establish broker
-protection or guarantee a live monitor. Partially filled entries retain their
-settings so later fills can inherit group edits even when broker setup fails.
+Virtual defaults are saved before attempting broker SL-LMT setup. When a long
+stop is too low for the usual ₹1 limit offset, the server verifies a recent
+matching broker quote, market depth, tick and price bands. It rounds the
+trigger up to a valid tick no lower than the band and uses the lowest valid
+band price for the limit. The bid and last price must both be at least one
+tick above that trigger. If those checks fail, no broker stop is submitted and
+the position requires attention. A saved virtual level is not proof of broker
+protection or a live monitor. Partially filled entries retain their settings
+so later fills can inherit group edits even when broker setup fails.
 
 The independent virtual SL can be adjusted or deleted per server-owned group.
 When unset, its inactive suggested level uses LTP minus configured SL points for a
@@ -106,6 +111,9 @@ notification is missed.
 Editing the displayed virtual levels does not modify the existing SL-LMT or
 the managed target-trailing milestone. Broker stop terms are shown separately
 and remain subject to broker confirmation.
+The group SL-LMT cell has ₹1 minus/plus controls and an editable trigger.
+These controls are disabled when protection status is stale or the broker stop
+is unconfirmed; pending or uncertain orders are not presented as new orders.
 
 If a stop is cancelled through the server, UI, or broker, reconciliation
 updates the displayed state. A group can be re-armed only after cancellation is

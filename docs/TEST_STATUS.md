@@ -3,6 +3,15 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Default group SL-LMT and controls: 2026-12-07
+
+- Mocked broker-stop and trailing suites cover low-price quote and band checks,
+  unsafe and stale quote rejection, recovery, trigger edits, and advancement of
+  the same broker order after a target crossing. The same two previously
+  documented trailing-protection trading-day fixture tests fail (409 versus 200).
+- 57 focused frontend tests pass. Both typechecks and the frontend build pass;
+  the existing bundle-size warning remains. No live broker order was placed.
+
 ## Managed-entry defaults at all premiums: 2026-12-07
 
 - The API protection suite passes 68 of 70 tests, including normal and
