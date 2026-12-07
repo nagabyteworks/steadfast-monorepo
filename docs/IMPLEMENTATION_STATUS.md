@@ -3,6 +3,13 @@
 Snapshot: current uncommitted working tree. This is not a release or deployment
 approval. See [test status](TEST_STATUS.md) for the latest observed results.
 
+Low-premium managed entries now persist verified-fill virtual defaults before
+broker-stop validation. Invalid broker stop prices remain action-required and
+are not submitted; partial fills preserve group edits. Existing untracked
+positions are not backfilled. Live broker and deployment verification are pending.
+For managed entries at any premium, a trade arriving before its position
+snapshot no longer causes the saved entry settings to be discarded.
+
 Manual SL-LMT dialog follow-up (2026-12-07): dropdown actions initialize the
 dialog before opening it. Matching live quotes update the display, an
 untouched trigger initializes from the first available price, and the

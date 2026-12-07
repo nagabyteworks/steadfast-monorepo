@@ -45,9 +45,19 @@ For a new managed entry, the first reconciled fill initializes a group virtual
 SL and a virtual target with T enabled, using the entry group's fill price and
 the submitted SL, target and trailing distances. Long SL is fill minus SL points
 with a ₹0.05 floor; long target is fill plus target points. Shorts reverse the
-signs. Later fills inherit the group's saved levels, including edits and
+signs. This applies to every new managed call or put entry, not only
+low-premium options. If the trade book reports a fill before the position book
+shows it, reconciliation retains the entry settings and waits for a verified
+position. Later fills inherit the group's saved levels, including edits and
 deletions; no levels are created before a verified fill. Existing or recovered
 groups are not automatically backfilled.
+
+Virtual defaults are saved before attempting broker SL-LMT setup. If the
+configured broker trigger is nonpositive, or its required one-rupee-away
+limit is not positive and tick-aligned, no invalid broker stop is sent and the
+position requires attention. Saved virtual levels do not establish broker
+protection or guarantee a live monitor. Partially filled entries retain their
+settings so later fills can inherit group edits even when broker setup fails.
 
 The independent virtual SL can be adjusted or deleted per server-owned group.
 When unset, its inactive suggested level uses LTP minus configured SL points for a

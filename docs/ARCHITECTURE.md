@@ -69,7 +69,10 @@ catch-up milestones and updates virtual levels atomically for the group.
 For tracked managed entries, reconciliation initializes virtual SL, target and
 T from the first verified group fill and the submitted distances. A persistent
 per-lot initialization marker preserves edits and propagates group levels to
-later partial fills without changing other entry groups.
+later partial fills without changing other entry groups. Initialization precedes
+broker-stop validation; an invalid broker trigger or limit remains an explicit
+reconciliation issue, not a confirmed broker stop. A filled entry whose position
+snapshot is missing retains its settings for a later verified reconciliation.
 Owned group stops are modified first; levels advance only after reconciliation
 confirms the stop. Existing broker target milestones are suppressed for the
 group while T is active. Manual stops remain under user control.

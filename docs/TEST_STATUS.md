@@ -3,6 +3,16 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Managed-entry defaults at all premiums: 2026-12-07
+
+- The API protection suite passes 68 of 70 tests, including normal and
+  low-premium defaults, additional groups, delayed position snapshots,
+  invalid broker prices, partial fills and preserved edits. The same two
+  previously documented trading-day fixture tests fail (409 versus 200).
+- The entry, positions, virtual-level and lot-position frontend tests pass
+  (48 tests), covering BUY and SELL calls and puts.
+  API and frontend typechecks pass. No deployed or live-broker order was tested.
+
 ## Manual SL-LMT dialog: 2026-12-07
 
 - 43 focused frontend tests pass, including the mounted trade-page dialog,
