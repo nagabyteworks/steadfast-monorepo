@@ -3,6 +3,22 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Manual SL-LMT dialog: 2026-12-07
+
+- 43 focused frontend tests pass, including the mounted trade-page dialog,
+  quote identity, late quotes and trigger/limit editing. Frontend typecheck and
+  build pass; the existing chunk-size warning remains. No live broker or
+  actual order was tested.
+
+## Managed-entry virtual defaults and trades: 2026-12-07
+
+- Six focused mocked API tests pass for long/short defaults, group isolation,
+  preserved edits, partial fills and broker-confirmed trailing. The full protection test file
+  passes 64 of 66 tests; two existing trading-day fixture failures remain.
+- The full frontend suite passes 156 tests. Both typechecks and the frontend build
+  pass; the build retains its chunk-size warning. No live broker or order was
+  tested.
+
 ## Target trailing recheck: 2026-12-04
 
 - **7 API**, **23 frontend** and **25 WebSocket** focused tests pass with

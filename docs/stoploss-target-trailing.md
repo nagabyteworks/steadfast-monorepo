@@ -41,17 +41,25 @@ remain visible and faded; ledger-only closed groups expire after one minute.
 Stop and target adjustment controls move
 prices by ₹1, not by the instrument's tick size.
 
-An independent virtual SL can also be set, adjusted or deleted per server-owned
-group. Its inactive suggested level uses LTP minus configured SL points for a
+For a new managed entry, the first reconciled fill initializes a group virtual
+SL and a virtual target with T enabled, using the entry group's fill price and
+the submitted SL, target and trailing distances. Long SL is fill minus SL points
+with a ₹0.05 floor; long target is fill plus target points. Shorts reverse the
+signs. Later fills inherit the group's saved levels, including edits and
+deletions; no levels are created before a verified fill. Existing or recovered
+groups are not automatically backfilled.
+
+The independent virtual SL can be adjusted or deleted per server-owned group.
+When unset, its inactive suggested level uses LTP minus configured SL points for a
 long, plus those points for a short, with a ₹0.05 floor. Adjusting activates it.
 The server monitors it only when broker SL-LMT
 and other exits are absent or confirmed terminal. It reserves lots before
 submitting marketable limits; unknown acknowledgements remain reserved and
 require broker verification. Deleting it never cancels a broker stop.
 
-A separate virtual exit target is suggested from LTP plus target points for a
-long, or minus points for a short. It remains inactive until adjusted and does
-not depend on SL-LMT settings. With T off, when crossed, the server coordinates a confirmed
+An unset virtual target is suggested from LTP plus target points for a
+long, or minus points for a short, and remains inactive until adjusted.
+With T off, when crossed, the server coordinates a confirmed
 owned stop when possible; otherwise it submits reserved marketable limits.
 The user must manage any unidentified/shared pending stops manually: they may
 reopen or reverse the position. The managed target-trailing milestone remains
@@ -101,10 +109,17 @@ The CE/PE buy/sell dropdowns and the position table's SL-LMT plus actions share
 an editable lot/trigger/limit dialog. Dropdown lots start from the main form;
 position/group actions start from their actual open quantity and contract lot
 size. BUY protection defaults to a SELL trigger at `max(LTP - SL points, 1)`
-and a limit at `max(trigger - 1, trigger - 0.5)` (trigger minus 0.5).
-SELL protection defaults to a BUY trigger at LTP plus SL points and a limit
-one rupee higher. Defaults are filled once, and unavailable LTP does not
-prevent entering explicit prices.
+and SELL protection defaults to a BUY trigger at LTP plus SL points. The
+dialog defaults the limit to `max(trigger - 1, 0.05)` on either side; its
+manual BUY-stop validation also permits a limit above the trigger. Broker
+acceptance remains subject to broker validation.
+
+The dialog shows the latest matching WebSocket quote while connected; a
+position snapshot can seed the trigger but is not labeled live. If no price
+is available, the first matching quote fills the trigger unless it has been
+edited. Later quotes do not overwrite it. The limit follows trigger edits
+until manual limit editing is enabled; turning manual editing off restores
+the automatic value. Explicit prices remain possible without a quote.
 
 Flattrade `/stopOrder` submits a new standalone SL-LMT directly, without
 OrderBook/matching-stop checks, owned-stop gates or a contract CSV lookup.

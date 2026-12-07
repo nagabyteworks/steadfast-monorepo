@@ -66,13 +66,20 @@ Periodic API refresh remains a fallback if a notification is missed.
 Group target T stores its step and broker-modification intent in the lot
 ledger. The monitor reports target crossings to the API, which computes
 catch-up milestones and updates virtual levels atomically for the group.
+For tracked managed entries, reconciliation initializes virtual SL, target and
+T from the first verified group fill and the submitted distances. A persistent
+per-lot initialization marker preserves edits and propagates group levels to
+later partial fills without changing other entry groups.
 Owned group stops are modified first; levels advance only after reconciliation
 confirms the stop. Existing broker target milestones are suppressed for the
 group while T is active. Manual stops remain under user control.
 
 `useStopLossOrder.ts` owns the four dropdowns' and position/group actions'
-shared dialog. It captures contract identity and default prices once, exposes
-editable lots/trigger/limit, and prevents overlapping submissions or genuine
+shared dialog. It captures contract identity, displays matching account and
+instrument WebSocket prices while connected, and initializes an untouched
+trigger from the first available quote or position snapshot. The automatic
+limit follows trigger changes until manually edited. It exposes editable
+lots/trigger/limit, and prevents overlapping submissions or genuine
 broker/instrument/product context changes. Position actions capture their
 actual position rather than the main selected option.
 

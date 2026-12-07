@@ -30,8 +30,11 @@ These are requirements, not claims of live-broker certification. See
   an exit only when broker stops and other exits are absent or confirmed
   terminal; an uncertain stop or exit blocks it. Deleting the virtual SL does
   not alter a broker stop. A feed outage or unfilled limit can leave risk open.
-- A separate click-activated group virtual exit target uses LTP and configured
-  target points, independently of SL-LMT. With group T disabled, reaching it submits a group exit.
+- New managed entry groups initialize a virtual SL and target with T enabled
+  from the first reconciled fill and submitted points; later fills preserve
+  the group's levels and edits. The virtual SL is suspended while a broker
+  stop is active or uncertain. Previously existing groups are not backfilled.
+- With group T disabled, the separate virtual target submits a group exit.
   Use the confirmed owned stop when it can be coordinated; otherwise submit
   fresh limits and leave unidentified/shared broker stops for the user to
   handle manually. Pending stops can reopen or reverse a position.
@@ -61,10 +64,12 @@ These are requirements, not claims of live-broker certification. See
   UI price adjustments change the value by ₹1, not by an instrument tick.
 - The Buy CE/PE dropdown's stop-loss action protects a BUY with a SELL
   SL-LMT: trigger = max(option LTP minus predefined SL points, ₹1), limit =
-  max(trigger minus ₹1, trigger minus ₹0.5). Sell CE/PE protects a SELL with a BUY SL-LMT using plus SL points
-  and plus ₹1. Prices are filled once when opening, not overwritten by later
-  ticks; users can edit both prices and the lot count. Unavailable default
-  prices do not prevent entering explicit prices manually.
+  max(trigger minus ₹1, ₹0.05). Sell CE/PE protects a SELL with a BUY SL-LMT
+  using plus SL points and the same default limit calculation; an explicitly
+  edited BUY limit may also be above the trigger. Broker validation still applies.
+  The first available matching quote can fill an untouched trigger; subsequent
+  ticks update the live LTP without overwriting prices. The limit follows trigger
+  edits until manually edited. Unavailable quotes do not prevent explicit prices.
 - Manual SL-LMT placement requires no verified entry group or target history.
   Dropdown lots start at the main Lot / Quantity value. Position/group plus
   actions use the actual symbol, exchange, product, lot size, side and remaining
