@@ -3,6 +3,18 @@
 Snapshot: current uncommitted working tree. This is not a release or deployment
 approval. See [test status](TEST_STATUS.md) for the latest observed results.
 
+SL synchronization and pending editing: virtual SL edits debounce for 300ms
+and modify the corresponding group SL-LMT, with confirmed virtual levels
+retained until an exact broker trigger match. Direct broker edits do not change
+virtual SL. Explicitly associated manual group stops acquire verified durable
+ownership and follow SL edits and target trailing; unrelated manual orders do
+not. The server-managed Flattrade orders view permits limit, SL trigger and
+total-quantity edits with fresh-book, identity, contract and exit-coverage
+checks. Group protection quantities remain tied to the position/group.
+Unconfirmed/uncertain actions retain ownership and durable modification
+intents rather than allowing blind retries. Low-price defaults align virtual
+SL to the valid broker floor after confirmation. No live broker certification.
+
 Managed entries attempt group broker SL-LMT orders after verified fills.
 Low-priced sell stops can use a tick-aligned band floor after a safe, recent
 matching broker quote; otherwise broker protection remains action-required.
@@ -64,7 +76,7 @@ Group target T (2026-12-03) switches the independent target from an exit into
 server-monitored trailing. The API persists the step, catches up crossed
 milestones, and waits for owned broker stop confirmation before updating the
 group's displayed virtual levels. Unconfirmed changes show a warning and block
-edits; manual stops remain the user's responsibility. Removing T restores the
+edits; unlinked manual stops remain the user's responsibility. Removing T restores the
 fixed exit target. These flows are verified with mocks only; an SL-LMT can
 still be rejected, remain unfilled, or require reconciliation.
 

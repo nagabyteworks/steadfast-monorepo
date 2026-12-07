@@ -77,7 +77,22 @@ entry whose position snapshot is missing retains its settings for a later
 verified reconciliation.
 Owned group stops are modified first; levels advance only after reconciliation
 confirms the stop. Existing broker target milestones are suppressed for the
-group while T is active. Manual stops remain under user control.
+group while T is active.
+Virtual SL adjustments use a 300ms frontend debounce and the symbol-locked
+API path to modify the same owned group order. The ledger's pending stop with
+a null pending target represents a manual SL synchronization; non-null pending
+targets represent trailing milestones. Manual SL confirmation requires exact
+trigger equality, not the directional comparison used for trailing. Direct
+broker edits never reverse-write virtual SL.
+Explicit group manual-stop associations are persisted with manual placement
+intents, then verified and handed into broker-stop ownership after fresh books.
+Legacy browser mappings can request a verified ID-based association. Unrelated
+manual stops remain under user control; association never places another order.
+`pendingOrderEdits.ts` handles server-managed Flattrade pending-order price,
+trigger and total-quantity changes. It validates fresh unchanged broker terms,
+contract and exit coverage, reuses owned-stop lifecycle edits, and persists
+unowned modification intents in the risk database until fresh books resolve
+them. In-flight and uncertain requests are not editable.
 
 `useStopLossOrder.ts` owns the four dropdowns' and position/group actions'
 shared dialog. It captures contract identity, displays matching account and

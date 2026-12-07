@@ -62,9 +62,11 @@ band price for the limit. The bid and last price must both be at least one
 tick above that trigger. If those checks fail, no broker stop is submitted and
 the position requires attention. A saved virtual level is not proof of broker
 protection or a live monitor. Partially filled entries retain their settings
-so later fills can inherit group edits even when broker setup fails.
+so later fills can inherit group edits even when broker setup fails. If a safe
+low-price broker default differs from the raw virtual default, the virtual SL
+is aligned to that valid trigger only after broker confirmation.
 
-The independent virtual SL can be adjusted or deleted per server-owned group.
+The virtual SL can be adjusted or deleted per server-owned group.
 When unset, its inactive suggested level uses LTP minus configured SL points for a
 long, plus those points for a short, with a ₹0.05 floor. Adjusting activates it.
 The server monitors it only when broker SL-LMT
@@ -88,9 +90,10 @@ The server catches up multiple crossed milestones. It will not weaken an
 already tighter virtual or managed broker stop. A confirmed owned group SL-LMT
 is modified through its broker-confirmation lifecycle; virtual levels remain
 unchanged while confirmation is pending. An uncertain modification blocks
-further changes, and the target cell shows a warning. A shared managed stop
-cannot be trailed for a single group. Manually placed broker stops are never
-modified by T; the user must update them, and the virtual SL remains suspended
+further changes, and the SL/target cells show a warning. A shared managed stop
+cannot be trailed for a single group. An explicitly linked manual group stop
+uses the same confirmation lifecycle and follows T. Unlinked/manual shared
+stops remain under user control. The virtual SL remains suspended
 while a broker stop or an uncertain exit exists.
 
 Deleting T disables trailing but keeps the current target active as a fixed
@@ -108,12 +111,40 @@ notification is missed.
 
 ## Editing and cancellation
 
-Editing the displayed virtual levels does not modify the existing SL-LMT or
-the managed target-trailing milestone. Broker stop terms are shown separately
-and remain subject to broker confirmation.
+Editing virtual SL submits a one-way update of the corresponding group SL-LMT
+trigger after a 300ms typing/adjustment pause. It modifies the original broker
+order, not a replacement. The requested SL shows Pending while the durable
+virtual level retains its last confirmed value. Manual SL edits require an
+exact trigger match on confirmation, including when lowering a long stop or
+raising a short stop. Rejections preserve the confirmed levels; uncertainty
+blocks further edits until reconciliation. Deleting virtual SL does not cancel
+the broker order. Direct broker trigger/limit edits do not change virtual SL.
+Editing a fixed virtual target does not modify the broker stop.
 The group SL-LMT cell has ₹1 minus/plus controls and an editable trigger.
 These controls are disabled when protection status is stale or the broker stop
 is unconfirmed; pending or uncertain orders are not presented as new orders.
+
+Manual stops selected for an entry group are linked by an explicit order ID,
+never by symbol/quantity inference. Linking verifies account, instrument,
+opening lifecycle, side, contract prices, DAY validity, unfilled trigger-pending status and
+exact remaining group coverage before persisting ownership. New group manual
+placements retain this association across restart and bind only after a fresh
+broker snapshot. Existing browser group mappings can request the same verified
+link; unrelated orders are not adopted. Already protected groups must edit
+their existing stop rather than place another.
+
+The Flattrade Pending Orders tab and combined order view offer desktop/mobile
+editing of limit price, SL trigger and **total** quantity. Only confirmed
+OPEN/TRIGGER_PENDING/partial limit orders are actionable. Fresh books, unchanged
+order identity/terms, matching session, unchanged validity, contract tick/lot size and remaining
+exit quantity are verified before ModifyOrder. Activated manual stops cannot have
+their trigger changed; an owned stop working an exit remains locked by its
+existing exit lifecycle. Automatic/linked protection quantity remains tied to
+its group; use position exit controls to reduce coverage. Unlinked entry/manual
+orders permit quantity changes within broker lot limits and position coverage.
+Modification intents survive restart; acknowledgements and timeouts cannot
+permit a duplicate submission until fresh broker terms or a terminal state
+resolve them. This editor is server-managed Flattrade only; Shoonya is unchanged.
 
 If a stop is cancelled through the server, UI, or broker, reconciliation
 updates the displayed state. A group can be re-armed only after cancellation is

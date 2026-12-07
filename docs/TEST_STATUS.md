@@ -3,6 +3,18 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## One-way SL synchronization and pending-order editing: 2026-12-07
+
+- 134 of 136 mocked API tests pass across broker stops, entry/target
+  protection, reconciliation and risk persistence. The two existing fixed
+  trading-day fixture tests still fail with 409 instead of 200. Coverage
+  includes grouped/manual SL synchronization, target trailing, unchanged
+  direct broker edits, stale terms, rejection, uncertain requests, partial
+  fills, total quantities and exit-coverage checks.
+- 74 focused frontend tests pass. Both typechecks and the frontend production
+  build pass; the existing bundle-size warning remains. No broker-connected
+  UI, real order or deployment was tested.
+
 ## Default group SL-LMT and controls: 2026-12-07
 
 - Mocked broker-stop and trailing suites cover low-price quote and band checks,
