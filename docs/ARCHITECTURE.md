@@ -66,13 +66,16 @@ Periodic API refresh remains a fallback if a notification is missed.
 Group target T stores its step and broker-modification intent in the lot
 ledger. The monitor reports target crossings to the API, which computes
 catch-up milestones and updates virtual levels atomically for the group.
+T toggles trailing while preserving the target. Deleting a target atomically
+clears its target and trailing step through the symbol-locked virtual-target
+endpoint, without changing other groups or the group's SL protection.
 For tracked managed entries, reconciliation initializes virtual SL, target and
 T from the first verified group fill and the submitted distances. A persistent
 per-lot initialization marker preserves edits and propagates group levels to
-later partial fills without changing other entry groups. Initialization precedes
-broker-stop validation. Low-priced sell stops use a tick-aligned band floor only
-after a matching, recent broker quote establishes sufficient price separation;
-otherwise reconciliation reports the issue without submitting a stop. A filled
+later partial fills without changing other entry groups. Initialization does not
+place a broker stop or create a symbol-level broker rule. Durable per-lifecycle
+lot opt-outs prevent background reconciliation from auto-arming new groups.
+An already selected group stop can resize as later entry fills arrive. A filled
 entry whose position snapshot is missing retains its settings for a later
 verified reconciliation.
 Owned group stops are modified first; levels advance only after reconciliation
@@ -94,14 +97,23 @@ contract and exit coverage, reuses owned-stop lifecycle edits, and persists
 unowned modification intents in the risk database until fresh books resolve
 them. In-flight and uncertain requests are not editable.
 
-`useStopLossOrder.ts` owns the four dropdowns' and position/group actions'
-shared dialog. It captures contract identity, displays matching account and
+Group SL-LMT + uses `POST /lots/:lotId/broker-stop`. The symbol-locked service
+verifies fresh broker books, group coverage and the saved SL before placing a
+durably owned stop with no broker target/step. The group virtual T controls
+subsequent trailing. `DELETE` on the same endpoint requests cancellation
+through the owned-stop lifecycle; ownership remains until broker confirmation.
+The positions cell displays a confirmed trigger and update/cancel icons on
+desktop and mobile. Update uses the existing group-protection edit path and
+does not reverse-write virtual SL. There is no parent + or position dialog.
+Suggested SL prices share the virtual-SL display calculation.
+
+`useStopLossOrder.ts` owns the four dropdowns' dialog. It captures contract identity, displays matching account and
 instrument WebSocket prices while connected, and initializes an untouched
 trigger from the first available quote or position snapshot. The automatic
 limit follows trigger changes until manually edited. It exposes editable
 lots/trigger/limit, and prevents overlapping submissions or genuine
-broker/instrument/product context changes. Position actions capture their
-actual position rather than the main selected option.
+broker/instrument/product context changes. Unowned group actions capture their
+actual position and displayed SL and submit directly, without opening a dialog.
 
 `submitStopLossOrder` sends this snapshot to Flattrade `/stopOrder`, independently
 of verified lot history. The dedicated route retains trading/session/account
@@ -330,11 +342,11 @@ trusted independent verification source, remain unimplemented.
 
 **Server target trailing and grouped broker stops (Flattrade).**
 [Trailing protection](../steadfast-api/src/services/trailingProtection.ts)
-persists entry intent and reconciles broker fills before creating stop groups.
+persists entry intent and reconciles broker fills before initializing group levels.
 [Broker stops](../steadfast-api/src/services/brokerStops.ts) persist owned
 broker order IDs, quantities, versions, and operation state. Contract lots
 from one entry-order identity share one stop; separately submitted entry orders
-remain separate. Protection cannot be disabled, and only server monitoring is
+remain separate. Broker stops are opt-in, and only server monitoring is
 accepted. A cancelled stop retains ownership until broker terminal evidence
 allows the group to be re-armed.
 
@@ -343,8 +355,8 @@ be added without changing existing lots or orders only if a complete current-day
 position and execution history establishes their identities and quantities.
 This additive recovery requires no carry position, no exit or reversal within
 the current lifecycle, and existing open lots that match the verified entries.
-Recovered lots are marked unprotected; automatic protection requires the
-matching persisted entry settings and normal lifecycle checks. Ambiguous
+Recovered lots are marked unprotected; matching persisted entry settings can
+initialize virtual levels, but broker stops require explicit selection. Ambiguous
 history remains unresolved. The positions table warns if recorded lot
 quantities differ from the broker position and displays `Check broker` for
 recovered groups without a stop or saved protection levels.

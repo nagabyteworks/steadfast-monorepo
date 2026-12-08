@@ -3,6 +3,14 @@
 Snapshot: current uncommitted working tree. This is not a release or deployment
 approval. See [test status](TEST_STATUS.md) for the latest observed results.
 
+Opt-in group SL-LMT (2026-12-08): new fills initialize virtual levels only;
+they do not place broker stops. Group + submits immediately from the displayed
+SL, with a one-rupee SELL/BUY limit offset below/above the trigger. Parent +
+has been removed. Confirmed trigger prices have update-from-SL and cancel
+icons instead of trigger inputs. Placement and cancellation use symbol-locked,
+durable broker ownership; uncertain actions block duplicates, and cancellation
+must reconcile before another +. The CE/PE dropdown dialog is unchanged.
+
 SL synchronization and pending editing: virtual SL edits debounce for 300ms
 and modify the corresponding group SL-LMT, with confirmed virtual levels
 retained until an exact broker trigger match. Direct broker edits do not change
@@ -12,14 +20,13 @@ not. The server-managed Flattrade orders view permits limit, SL trigger and
 total-quantity edits with fresh-book, identity, contract and exit-coverage
 checks. Group protection quantities remain tied to the position/group.
 Unconfirmed/uncertain actions retain ownership and durable modification
-intents rather than allowing blind retries. Low-price defaults align virtual
-SL to the valid broker floor after confirmation. No live broker certification.
+intents rather than allowing blind retries. No live broker certification.
 
-Managed entries attempt group broker SL-LMT orders after verified fills.
-Low-priced sell stops can use a tick-aligned band floor after a safe, recent
-matching broker quote; otherwise broker protection remains action-required.
-Group trigger controls modify only confirmed owned stops and show pending or
-uncertain broker state. Target trailing advances the same stop after broker
+Managed entries no longer attempt broker SL-LMT orders after fills.
+An explicit group addition rejects an invalid or nonpositive one-rupee-offset
+limit instead of silently substituting another price.
+Group actions modify only confirmed owned stops and show pending or
+uncertain broker state. Target trailing advances an existing stop after broker
 confirmation. Partial fills preserve group edits. Existing untracked
 positions are not backfilled. Live broker and deployment verification are pending.
 For managed entries at any premium, a trade arriving before its position
@@ -76,8 +83,10 @@ Group target T (2026-12-03) switches the independent target from an exit into
 server-monitored trailing. The API persists the step, catches up crossed
 milestones, and waits for owned broker stop confirmation before updating the
 group's displayed virtual levels. Unconfirmed changes show a warning and block
-edits; unlinked manual stops remain the user's responsibility. Removing T restores the
-fixed exit target. These flows are verified with mocks only; an SL-LMT can
+edits; unlinked manual stops remain the user's responsibility. T now toggles
+trailing off/on, keeping the fixed exit target when off. The separate target trash
+icon clears the group's target and trailing step together, preserving SL and
+other legs. New fills enable trailing by default. These flows are verified with mocks only; an SL-LMT can
 still be rejected, remain unfilled, or require reconciliation.
 
 The current protection contract is mandatory server-side target trailing with

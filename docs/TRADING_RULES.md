@@ -16,11 +16,11 @@ These are requirements, not claims of live-broker certification. See
 - Automated tests and development verification must use mocked broker
   responses. Do not place real orders.
 
-## Mandatory protection
+## Virtual protection and opt-in broker stops
 
-- Every managed entry is protected by a server-side target-trailing rule and a
-  broker SL-LMT. Predefined stop, target, and target-trailing distances are
-  always enabled; users may edit the values but may not disable them.
+- Every managed entry initializes virtual SL and target trailing, but does not
+  automatically place a broker SL-LMT. Predefined stop, target, and trailing
+  distances remain required and editable.
 - The managed entry target is a server-side trailing milestone, not a broker
   target order; reaching this milestone does not exit the position. The server advances
   the existing SL-LMT trigger to the previous target and moves the next target
@@ -42,8 +42,10 @@ These are requirements, not claims of live-broker certification. See
   and the target by the configured trailing step without exiting; it catches
   up across gaps and reverses direction for shorts. It updates a confirmed
   owned group SL-LMT without weakening it, waits for broker confirmation, and
-  leaves manual SL-LMT orders to the user. Deleting T restores the fixed exit
-  target, which may then trigger on a subsequent qualifying tick.
+  leaves manual SL-LMT orders to the user. T toggles trailing off/on; turning
+  it off keeps the fixed exit target, which may trigger on a subsequent qualifying
+  tick. The target trash icon removes that group's target and trailing together,
+  without changing SL protection or other legs. New entry fills enable T by default.
 - Unset virtual SL and exit targets are inactive LTP-based suggestions, not
   protection. For longs use LTP minus SL points, with a ₹0.05 SL floor, and
   LTP plus target points; reverse directions for shorts. A click adjusts and
@@ -53,10 +55,17 @@ These are requirements, not claims of live-broker certification. See
 - Lots from the same entry order form one displayed/protected group. The
   selected entry quantity determines the default group size; separate
   freeze-split entry orders remain separate groups.
-- Each active group has one owned SL-LMT for its remaining quantity. The table
+- A group can opt into one owned SL-LMT for its remaining quantity. The table
   parent row reports aggregate status only; SL and target values are edited on
-  group rows. Direct virtual-level edits do not change the existing SL-LMT;
-  group T advances the owned broker stop when its milestone is crossed.
+  group rows. Only group rows have SL-LMT +. Clicking + submits immediately
+  using the displayed SL as trigger, without a dialog or confirmation.
+  The SELL limit is trigger minus one rupee; BUY uses trigger plus one rupee.
+  Invalid resulting prices are rejected, not clamped.
+  Beside a confirmed trigger, update copies the current SL into the existing
+  order and delete cancels it. Pending/uncertain actions cannot be duplicated;
+  cancellation must be confirmed before re-arming, and a cancelled group stays
+  unprotected (reconciliation never re-arms it) until + is clicked again. Existing virtual-SL edit
+  synchronization and group T advancement remain unchanged.
 - Automatically managed sell SL-LMT limits are ₹1 below their triggers; buy
   limits are ₹1 above. A manual stop-dialog update may use a different valid,
   tick-aligned limit. It is persisted/confirmed with the owned stop; the next
@@ -71,7 +80,7 @@ These are requirements, not claims of live-broker certification. See
   ticks update the live LTP without overwriting prices. The limit follows trigger
   edits until manually edited. Unavailable quotes do not prevent explicit prices.
 - Manual SL-LMT placement requires no verified entry group or target history.
-  Dropdown lots start at the main Lot / Quantity value. Position/group plus
+  Dropdown lots start at the main Lot / Quantity value. Group plus
   actions use the actual symbol, exchange, product, lot size, side and remaining
   quantity, independently of the main selection.
 - Virtual SL and independent exit targets are persisted in the API and

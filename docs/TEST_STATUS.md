@@ -3,6 +3,38 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Target T toggle and target deletion: 2026-12-08
+
+- 47 focused frontend tests pass in `VirtualStopLevel.test.ts`,
+  `useLotPositions.test.ts`, and `PositionsTableComponent.test.ts`:
+  T off/on preserves the target, target deletion
+  works with trailing on or off, cancels queued edits, and applies the server
+  acknowledgement without changing another leg.
+- Four focused API tests pass: default trailing on fills, fixed-target behavior
+  when paused, and atomic target/trailing deletion with persistence, group
+  isolation, unchanged SL, and stale target-trigger rejection.
+- The broader target/trailing API selector passes 22 of 23 tests; the previously
+  documented `server target trailing is mandatory but its trail distance remains editable`
+  fixture still returns 409 instead of 200.
+- API and frontend typechecks pass. No live orders or broker-connected UI
+  validation were performed.
+
+## Opt-in group SL-LMT: 2026-12-08
+
+- 136 of 138 mocked API tests pass across broker stops, grouped protection,
+  reconciliation and risk persistence. The two previously documented
+  trading-day fixtures still fail with 409 instead of 200. New cases verify
+  no automatic entry stop, explicit group placement, side-correct one-rupee
+  limits, stale SL rejection, duplicate blocking, same-order updates,
+  cancellation confirmation and explicit re-arming.
+- 105 focused frontend tests pass across ten files, including desktop/mobile
+  group actions, saved/suggested SL selection, trigger-pending cancellation
+  rejection, unsaved-SL draft blocking, unchanged dropdown dialogs and
+  virtual-level behavior.
+- API and frontend typechecks and the frontend production build pass.
+  The existing bundle-size warning remains. No live broker order, deployment
+  or broker-connected browser session was used.
+
 ## One-way SL synchronization and pending-order editing: 2026-12-07
 
 - 134 of 136 mocked API tests pass across broker stops, entry/target

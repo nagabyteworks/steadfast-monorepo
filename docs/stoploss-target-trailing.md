@@ -10,7 +10,7 @@ from an accepted request.
   trailing distances. The user can change these values, but cannot disable any
   of the three protections.
 - The server uses the verified entry fill to calculate levels. The target is a
-  virtual server-side milestone; the stop is a broker SL-LMT. No browser-side
+  virtual server-side milestone; broker SL-LMT is optional. No browser-side
   price trigger or independent trailing stop-loss is used.
 - Reaching a target milestone does not exit the position. The server advances
   the existing SL-LMT trigger to the previous target and moves the next virtual
@@ -27,7 +27,7 @@ from an accepted request.
 Contract lots filled from the same entry order are one displayed and protected
 group. The selected lot quantity is the default group size; orders split to
 respect the broker freeze limit form separate groups. Each managed entry group has
-one owned SL-LMT sized to its remaining quantity. The table's parent symbol
+at most one selected SL-LMT sized to its remaining quantity. The table's parent symbol
 row shows group counts and aggregate position data, not editable SL or target
 prices. Group rows own the stop trigger, virtual target, and exit control.
 
@@ -54,17 +54,19 @@ position. Later fills inherit the group's saved levels, including edits and
 deletions; no levels are created before a verified fill. Existing or recovered
 groups are not automatically backfilled.
 
-Virtual defaults are saved before attempting broker SL-LMT setup. When a long
-stop is too low for the usual ₹1 limit offset, the server verifies a recent
-matching broker quote, market depth, tick and price bands. It rounds the
-trigger up to a valid tick no lower than the band and uses the lowest valid
-band price for the limit. The bid and last price must both be at least one
-tick above that trigger. If those checks fail, no broker stop is submitted and
-the position requires attention. A saved virtual level is not proof of broker
-protection or a live monitor. Partially filled entries retain their settings
-so later fills can inherit group edits even when broker setup fails. If a safe
-low-price broker default differs from the raw virtual default, the virtual SL
-is aligned to that valid trigger only after broker confirmation.
+Virtual defaults do not submit broker SL-LMT orders. Background reconciliation
+does not arm new groups, including low-priced options. Partially filled entries
+retain their settings so later fills inherit group edits. A saved virtual level
+is not proof of broker protection or a live monitor.
+
+Only group rows show SL-LMT +; the parent aggregate row has no +. Clicking it
+submits immediately with the displayed SL price as trigger, no dialog or
+confirmation. The limit is trigger minus ₹1 for a SELL stop and trigger plus
+₹1 for a BUY stop. Nonpositive or invalid contract prices are rejected rather
+than replaced by a band floor. The server verifies the group and broker books
+and persists ownership before submission. An uncertain submission blocks
+another placement. Existing selected stops resize as additional entry fills
+arrive; unselected groups remain without broker stops.
 
 The virtual SL can be adjusted or deleted per server-owned group.
 When unset, its inactive suggested level uses LTP minus configured SL points for a
@@ -96,8 +98,12 @@ uses the same confirmation lifecycle and follows T. Unlinked/manual shared
 stops remain under user control. The virtual SL remains suspended
 while a broker stop or an uncertain exit exists.
 
-Deleting T disables trailing but keeps the current target active as a fixed
-group exit. The broker's separate managed milestone resumes where applicable.
+Clicking T toggles trailing off/on. Turning it off keeps the current target
+active as a fixed group exit; clicking T again enables trailing using the
+configured step. New managed entry fills enable trailing by default.
+The target trash icon instead removes the group's target and trailing together,
+without changing its SL, broker stop, or another leg. Pending broker confirmation
+still blocks changes. The broker's separate managed milestone resumes where applicable.
 The underlying virtual levels still depend on the API, WebSocket and live
 feed; a saved setting does not guarantee that any broker modification or exit
 will be accepted or filled.
@@ -120,9 +126,13 @@ raising a short stop. Rejections preserve the confirmed levels; uncertainty
 blocks further edits until reconciliation. Deleting virtual SL does not cancel
 the broker order. Direct broker trigger/limit edits do not change virtual SL.
 Editing a fixed virtual target does not modify the broker stop.
-The group SL-LMT cell has ₹1 minus/plus controls and an editable trigger.
-These controls are disabled when protection status is stale or the broker stop
-is unconfirmed; pending or uncertain orders are not presented as new orders.
+The group SL-LMT cell displays the trigger and update/delete icons. Update
+copies the current SL-column price into the existing broker trigger and restores
+the side-correct ₹1 limit offset; it does not change virtual SL. Delete requests
+broker cancellation without deleting virtual SL or target. Controls are disabled
+while the displayed SL has an unsaved draft, when protection status is stale,
+or the broker stop is unconfirmed; pending or
+uncertain orders are not presented as new orders.
 
 Manual stops selected for an entry group are linked by an explicit order ID,
 never by symbol/quantity inference. Linking verifies account, instrument,
@@ -154,10 +164,9 @@ confirmed SL-LMT.
 
 ## Manual SL-LMT dialog
 
-The CE/PE buy/sell dropdowns and the position table's SL-LMT plus actions share
-an editable lot/trigger/limit dialog. Dropdown lots start from the main form;
-position/group actions start from their actual open quantity and contract lot
-size. BUY protection defaults to a SELL trigger at `max(LTP - SL points, 1)`
+The CE/PE buy/sell dropdowns retain an editable lot/trigger/limit dialog;
+position group + bypasses it as described above. Dropdown lots start from the
+main form. BUY protection defaults to a SELL trigger at `max(LTP - SL points, 1)`
 and SELL protection defaults to a BUY trigger at LTP plus SL points. The
 dialog defaults the limit to `max(trigger - 1, 0.05)` on either side; its
 manual BUY-stop validation also permits a limit above the trigger. Broker
@@ -178,7 +187,7 @@ It never modifies an existing stop. A captured lot-size hint permits ten-lot
 chunking and is excluded from the broker payload; without it, the broker
 validates the full requested quantity. Basic valid prices/payload identity,
 account/session and trading gates remain. Standalone orders do
-not acquire managed target trailing or change mandatory entry protection.
+not acquire managed target trailing or change the entry's virtual defaults.
 
 On confirmation, manual SL-LMT uses the same literal JSON request envelope as
 the working limit-order path, with `SL-LMT`, explicit trigger and explicit
