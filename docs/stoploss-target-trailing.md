@@ -1,5 +1,12 @@
 # Server-managed stop-loss and target trailing
 
+Group SL-LMT request transport (2026-12-09): placement, modification and
+cancellation use the same literal `jData={...}&jKey=...` envelope as working
+limit orders and the official Flattrade SDK, not form-encoded JSON. Symbols
+are encoded once before sending. This preserves ownership tags and
+broker-confirmation safeguards; live acceptance still requires verification
+after deployment.
+
 This describes the server-managed Flattrade protection flow. It is not a live
 broker certification. Tests use mocked broker responses; do not infer a fill
 from an accepted request.

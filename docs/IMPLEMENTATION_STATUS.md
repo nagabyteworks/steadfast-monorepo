@@ -110,6 +110,12 @@ not been certified.
 
 Manual SL-LMT follow-up (2026-12-03): manual stops now share the working
 limit-order literal JSON request envelope and one-time symbol encoding.
+Group SL-LMT transport fix (2026-12-09): owned placement/modification/cancellation
+now use the same shared literal envelope, matching the official Flattrade SDK
+instead of form-encoding the complete JSON body. Special symbols are encoded
+once at the HTTP boundary; owned recovery tags and confirmation safeguards stay
+intact. Mocked transport and group-action regressions pass; live acceptance and
+deployment have not been verified.
 The compact manual stop dialog omits the description; sell-stop defaults use
 a ₹1 minimum trigger and a ₹0.5 lower limit. Buy-stop defaults are unchanged.
 HTTP 4xx `Not_Ok` rejections without order IDs surface broker messages with

@@ -3,6 +3,19 @@
 This is the latest **observed** test evidence for the current uncommitted
 working tree, not a production or end-to-end safety certification.
 
+## Group SL-LMT transport parity: 2026-12-09
+
+- All 25 `brokerStops.test.ts` tests pass. The HTTP transport regression checks
+  literal JSON envelopes for placement, modification and cancellation, one-time
+  special-symbol encoding, unchanged trigger/limit terms and ownership tags.
+- Nine selected `trailingProtection.test.ts` cases pass, covering group plus,
+  short-side limits, default entry behavior, manual-order envelope parity,
+  HTTP 400 rejections and cancellation.
+- API typecheck passes. The official Flattrade SDK source confirms literal
+  JSON envelopes and encoded symbols. Production journal output is truncated
+  before the failed request; the exact broker-side reason remains unverified.
+  No live orders were placed and no deployment was performed.
+
 ## Target T toggle and target deletion: 2026-12-08
 
 - 47 focused frontend tests pass in `VirtualStopLevel.test.ts`,

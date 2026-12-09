@@ -120,6 +120,12 @@ of verified lot history. The dedicated route retains trading/session/account
 and basic payload/price checks, but directly submits a new tagged PlaceOrder.
 Manual stops and working limit orders share the same literal
 `jData={...}&jKey=...` request envelope, with symbol encoding applied once.
+Owned group stop placement and modification now use that same envelope through
+the shared `flattradeOrderPayload` helpers, matching the official Flattrade SDK.
+Symbol encoding happens only at the HTTP boundary; ledger symbols and
+reconciliation identities remain unchanged. Cancel requests use the same
+literal envelope without a symbol. Owned stops retain their remarks tags for
+recovery after an ambiguous response; no retry or confirmation rules change.
 The stop keeps `prctyp: SL-LMT`, `trgprc` and the user-entered limit, rather
 than becoming a plain sell limit or waiting for a browser price trigger.
 Explicit HTTP 4xx `Not_Ok` rejections without an order ID return the broker

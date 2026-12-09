@@ -66,6 +66,9 @@ These are requirements, not claims of live-broker certification. See
   cancellation must be confirmed before re-arming, and a cancelled group stays
   unprotected (reconciliation never re-arms it) until + is clicked again. Existing virtual-SL edit
   synchronization and group T advancement remain unchanged.
+- Group stop requests use Flattrade's literal JSON envelope, with symbol encoding
+  applied once at the HTTP boundary. This transport correction does not change
+  trigger/limit terms, ownership tags, confirmation requirements, or retry policy.
 - Automatically managed sell SL-LMT limits are ₹1 below their triggers; buy
   limits are ₹1 above. A manual stop-dialog update may use a different valid,
   tick-aligned limit. It is persisted/confirmed with the owned stop; the next

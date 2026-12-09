@@ -6,6 +6,7 @@ They do not imply that the implementation is complete.
 
 | Decision | Status | Reason / effect |
 | --- | --- | --- |
+| Group SL-LMT transport parity (2026-12-09) | ACTIVE | Use the shared working limit/manual-order literal JSON envelope for owned stop requests, matching the official SDK. Encode symbols once at the HTTP boundary; preserve ownership remarks and ambiguous-response safeguards. Truncated production logs do not identify the exact invalid field; live broker acceptance remains unverified. |
 | Target T toggle and target deletion (2026-12-08) | ACTIVE; supersedes deleting T | Enable trailing by default on entry fills. T toggles trailing off/on while retaining the target; trash removes the leg's target and trailing atomically without changing SL or other legs. |
 | Opt-in group SL-LMT (2026-12-08) | ACTIVE; supersedes automatic entry broker stops and position dialogs | Initialize virtual levels but do not place SL-LMT on entry. Only group rows have +; it immediately submits the displayed SL as trigger with limit one rupee below for SELL or above for BUY. Show trigger with update-from-SL and cancel icons. Require broker-confirmed cancellation before re-arming. Preserve the CE/PE dropdown dialog. |
 | Virtual-only protection for every mode | SUPERSEDED (2026-12-01) | Broker SL-LMT now has a separate default-On symbol switch and always allocates one stop order per verified lot. Target trailing controls milestone advancement, not whether the broker holds an SL. |
